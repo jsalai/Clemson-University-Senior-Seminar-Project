@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 export default function TruckerLogin() {
   const [formData, setFormData] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
+  const [dbStatus, setDbStatus] = useState("");
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -11,7 +12,7 @@ export default function TruckerLogin() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(""); 
+    setError("");
 
     try {
       const res = await fetch("http://35.171.27.228:3001/login", {
@@ -30,6 +31,24 @@ export default function TruckerLogin() {
       setError("Failed to connect to server.");
     }
   };
+
+  useEffect(() => {
+    const checkDbConnection = async () => {
+      try {
+        const response = await fetch("/api/check-db");
+        const data = await response.json();
+        if (data.success) {
+          setDbStatus("Connected to RDS Database successfully.");
+        } else {
+          setDbStatus("Failed to connect to the database.");
+        }
+      } catch (error) {
+        setDbStatus("Error: Unable to check database connection.");
+      }
+    };
+
+    checkDbConnection();
+  }, []);
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
@@ -71,6 +90,11 @@ export default function TruckerLogin() {
             Sign Up
           </Link>
         </form>
+
+        {/* Display the database connection status */}
+        <div className="mt-4">
+          <p className="text-lg">{dbStatus}</p>
+        </div>
       </div>
     </div>
   );
