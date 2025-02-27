@@ -1,9 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [],
+  content: [
+    "./pages/**/*.{js,ts,jsx,tsx}",  // ✅ Scan all Next.js pages
+    "./components/**/*.{js,ts,jsx,tsx}", // ✅ Scan all components
+  ],
   theme: {
     extend: {},
   },
   plugins: [],
-}
-
+};

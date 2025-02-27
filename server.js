@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require("express");
 const mysql = require("mysql");
 const cors = require("cors");
@@ -7,6 +8,13 @@ const app = express();
 app.use(cors());
 
 // MySQL connection
+/*const db = mysql.createConnection({
+  host: process.env.DB_HOST,  
+  user: process.env.DB_USER,  
+  password: process.env.DB_PASS,  
+  database: process.env.DB_NAME,  
+});
+*/
 const db = mysql.createConnection({
   host: process.env.DB_HOST,  
   user: process.env.DB_USER,  
@@ -39,6 +47,7 @@ app.get("/", (req, res) => {
       `);
     });
   });
+  
   
 // Start server on port 80 (default HTTP port)
 app.listen(80, () => {

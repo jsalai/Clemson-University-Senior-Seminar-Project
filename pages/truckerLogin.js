@@ -1,7 +1,9 @@
+import '../src/app/globals.css';
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
 export default function TruckerLogin() {
+  
   const [formData, setFormData] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
   const [dbStatus, setDbStatus] = useState("");
@@ -13,7 +15,8 @@ export default function TruckerLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-
+  }
+/*
     try {
       const res = await fetch("http://35.171.27.228:3001/login", {
         method: "POST",
@@ -49,7 +52,7 @@ export default function TruckerLogin() {
 
     checkDbConnection();
   }, []);
-
+*/
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
@@ -86,7 +89,7 @@ export default function TruckerLogin() {
           >
             Login
           </button>
-          <Link href="/signup" className="block mt-4 text-center text-blue-600 hover:underline">
+          <Link href="/truckerSignup" className="block mt-4 text-center text-blue-600 hover:underline">
             Sign Up
           </Link>
         </form>

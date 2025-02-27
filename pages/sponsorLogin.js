@@ -1,3 +1,4 @@
+import '../src/app/globals.css';
 import Link from 'next/link'; // Ensure this import is correct
 export default function SponsorLogin() {
   return (

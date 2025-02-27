@@ -1,3 +1,4 @@
+import '../src/app/globals.css';
 export default function SponsorSignUp() {
     return (
       <div className="flex justify-center items-center min-h-screen bg-gray-100">
