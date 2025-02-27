@@ -9,11 +9,15 @@
     "lint": "next lint"
   },
   "dependencies": {
+<<<<<<< HEAD
     "@prisma/client": "^6.4.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "mysql": "^2.18.1",
+=======
+    "mysql2": "^3.12.0",
+>>>>>>> 05454aa (updated password)
     "next": "15.1.6",
     "path": "^0.12.7",
     "react": "^19.0.0",
