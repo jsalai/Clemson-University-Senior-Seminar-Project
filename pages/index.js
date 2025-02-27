@@ -5,7 +5,7 @@ export default function Home() {
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6">
       <h1 className="text-5xl font-bold text-blue-600 mb-6">TruckBucks</h1>
       <p className="text-lg text-gray-700 text-center max-w-2xl mb-6">
-        This is the about page for team 12s Senior Design Project.
+        This is the home page for team 12s Senior Design Project.
       </p>
       
       <Link
