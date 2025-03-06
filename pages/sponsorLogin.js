@@ -26,12 +26,14 @@ export default function SponsorLogin() {
               placeholder="Enter your password"
             />
           </div>
-          <button
-            type="submit"
-            className="w-full px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition mb-4"
-          >
+          <Link href="/homepage">
+            <button
+              type="submit"
+              className="w-full px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition mb-4"
+            >
             Login
-          </button>
+            </button>
+          </Link>
           <Link
             href="/sponsorSignup"
             className="w-full px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition mb-4 inline-block flex items-center justify-center text-center"
