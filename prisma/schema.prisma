@@ -10,7 +10,7 @@ generator client {
 
 datasource db {
   provider = "mysql"
-  url      = env("mysql://jgrhm:4910@t12rdb.ch6icyow6g1m.us-east-1.rds.amazonaws.com")
+  url      = env("DATABASE_URL")
 }
 
 model Trucker {

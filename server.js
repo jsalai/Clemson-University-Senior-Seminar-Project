@@ -35,23 +35,23 @@ db.connect(err => {
 app.get("/", (req, res) => {
     db.query("SELECT NOW() AS current_time", (err, results) => {
       if (err) {
+        res.setHeader("Content-Type", "text/html");
         return res.send(`
           <h1 style="color: red;">Database Connection Failed</h1>
           <p>Error: ${err.message}</p>
         `);
       }
-      
-      res.send(`
+
+      res.setHeader("Content-Type", "text/html");
+      res.status(200).send(`
         <h1 style="color: green;">Connected to Database!</h1>
         <p>Server Time: ${results[0].current_time}</p>
       `);
     });
-  });
+});
   
-  
-// Start server on port 80 (default HTTP port)
-app.listen(80, () => {
-  console.log("Server running on port 80");
+app.listen(3000, '0.0.0.0', () => {
+  console.log("Server running on port 3000");
 });
 
       
