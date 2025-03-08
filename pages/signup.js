@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { useRouter } from 'next/router'; // To navigate back to login page
+import { useState } from "react";
+import { useRouter } from "next/router"; // To navigate back
 
-export default function SponsorSignUp() {
+export default function SignUp() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    username: '',
-    password: '',
-    confirmPassword: '',
-    email: '',
-    role: 'manager', // Default role
+    username: "",
+    password: "",
+    confirmPassword: "",
+    email: "",
+    role: "driver", // Default role
   });
 
   const [message, setMessage] = useState(null);
@@ -21,42 +21,54 @@ export default function SponsorSignUp() {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
-      setMessage({ type: 'error', text: 'Passwords do not match' });
+      setMessage({ type: "error", text: "Passwords do not match" });
       return;
     }
 
-    const response = await fetch('/api/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const response = await fetch("/api/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         username: formData.username,
         password: formData.password,
         email: formData.email,
-        role: formData.role, // Sponsor ID will be assigned automatically
+        role: formData.role, // Store selected role in DB
       }),
     });
 
     const data = await response.json();
 
     if (response.ok) {
-      setMessage({ type: 'success', text: 'Sign-up successful! Redirecting...' });
+      setMessage({ type: "success", text: "Sign-up successful! Redirecting..." });
 
       setTimeout(() => {
-        router.push('/sponsorLogin'); // Redirect after success
+        if (formData.role === "admin") {
+          router.push("/dashboard/admin");
+        } else if (formData.role === "driver") {
+          router.push("/dashboard/driver");
+        } else if (formData.role === "sponsor") {
+          router.push("/dashboard/sponsor");
+        } else {
+          router.push("/homepage"); // Default redirection
+        }
       }, 2000);
     } else {
-      setMessage({ type: 'error', text: data.error || 'Sign-up failed' });
+      setMessage({ type: "error", text: data.error || "Sign-up failed" });
     }
   };
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
-        <h1 className="text-3xl font-bold text-blue-600 mb-6">Sponsor Sign Up</h1>
+        <h1 className="text-3xl font-bold text-blue-600 mb-6">Sign Up</h1>
 
         {/* Flash Message */}
         {message && (
-          <div className={`mb-4 p-3 text-center rounded-lg ${message.type === 'success' ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}`}>
+          <div
+            className={`mb-4 p-3 text-center rounded-lg ${
+              message.type === "success" ? "bg-green-200 text-green-800" : "bg-red-200 text-red-800"
+            }`}
+          >
             {message.text}
           </div>
         )}
@@ -114,26 +126,39 @@ export default function SponsorSignUp() {
             onChange={handleChange}
             className="w-full mt-2 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
           >
-            <option value="manager">Manager</option>
-            <option value="operator">Operator</option>
+            <option value="driver">Driver</option>
+            <option value="sponsor">Sponsor</option>
+            <option value="admin">Admin</option>
           </select>
 
           {/* Buttons */}
           <div className="flex justify-between mt-4">
+            {/* Back Button */}
             <button
               type="button"
               className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-700 transition"
-              onClick={() => router.push('/sponsorLogin')}
+              onClick={() => router.back()} // Go to the previous page
             >
               Back
             </button>
+
+            {/* Login Button (Small, Right-Aligned) */}
             <button
-              type="submit"
+              type="button"
+              onClick={() => router.push("/login")}
               className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
             >
-              Sign Up
+              Login
             </button>
           </div>
+
+          {/* Large Sign Up Button (Centered at the Bottom) */}
+          <button
+            type="submit"
+            className="w-full mt-4 px-6 py-3 bg-green-500 text-white text-lg font-semibold rounded-lg hover:bg-green-700 transition"
+          >
+            Sign Up
+          </button>
         </form>
       </div>
     </div>
