@@ -8,9 +8,12 @@ export default function DriverDashboard() {
   const router = useRouter();
 
   const handleLogout = () => {
+    // Clear session storage
     localStorage.removeItem("userSession");
     sessionStorage.removeItem("userSession");
-    router.push("/");
+
+    // Redirect to logout page for 2-second delay
+    router.push("/logout");
   };
 
   return (
@@ -35,6 +38,9 @@ export default function DriverDashboard() {
 
           {dropdownOpen && (
             <div className="absolute right-0 mt-2 w-40 bg-white text-gray-800 rounded-lg shadow-lg z-10">
+              <Link href="/profile" className="block px-4 py-2 hover:bg-gray-200">
+                My Profile
+              </Link>
               <button
                 onClick={handleLogout}
                 className="block w-full text-left px-4 py-2 hover:bg-gray-200"
@@ -52,24 +58,19 @@ export default function DriverDashboard() {
           Welcome to the Driver Dashboard!
         </h1>
 
-	{/* Grid Layout for Products */}
+        {/* Grid Layout for Products */}
         <div className="grid grid-cols-2 gap-8 w-full max-w-5xl px-4">
-          {/* Product Box */}
           {[1, 2, 3, 4].map((_, index) => (
             <div key={index} className="w-64 h-80 relative bg-gray-300 rounded-lg overflow-hidden">
-              {/* Image section (top 80%) */}
               <div className="w-full h-4/5">
                 <Image
-                  src="/images/coozie.jpg" // Correct path to the image
+                  src="/images/coozie.jpg"
                   alt="Box Image"
-                  layout="responsive"
                   width={300}
                   height={250}
-                  objectFit="cover" // Ensures the image fits to the box's size
+                  objectFit="cover"
                 />
               </div>
-
-              {/* Points Section */}
               <div className="w-full h-1/5 bg-blue-500 text-white flex items-center justify-center text-lg font-semibold">
                 500 Points
               </div>

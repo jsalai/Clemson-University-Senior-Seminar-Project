@@ -1,6 +1,9 @@
+import { useState } from "react";
 import Link from "next/link";
 
 export default function AdminDashboard() {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   return (
     <div className="bg-gray-100 min-h-screen">
       {/* Navigation Bar */}
@@ -12,9 +15,33 @@ export default function AdminDashboard() {
           <Link href="/adminDash" className="hover:text-gray-400 font-bold">Admin</Link>
         </div>
 
-        {/* Right Side Logout Link */}
-        <div>
-          <Link href="/login" className="hover:text-gray-400">Logout</Link>
+        {/* Right Side: My Profile Dropdown */}
+        <div className="relative">
+          <button
+            className="hover:text-gray-400 focus:outline-none"
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+          >
+            Account ▼
+          </button>
+
+          {dropdownOpen && (
+            <div className="absolute right-0 mt-2 w-40 bg-white text-gray-900 shadow-lg rounded-lg">
+              <Link
+                href="/profile"
+                className="block px-4 py-2 hover:bg-gray-200"
+                onClick={() => setDropdownOpen(false)}
+              >
+                My Profile
+              </Link>
+              <Link
+                href="/logout"
+                className="block px-4 py-2 hover:bg-gray-200"
+                onClick={() => setDropdownOpen(false)}
+              >
+                Logout
+              </Link>
+            </div>
+          )}
         </div>
       </nav>
 
