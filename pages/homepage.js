@@ -22,7 +22,7 @@ export default function DriverDashboard() {
       <nav className="bg-gray-900 text-white p-4 flex justify-between items-center w-full fixed top-0 left-0">
         {/* Left Side Links */}
         <div className="flex space-x-6">
-          <Link href="/shop" className="hover:text-gray-400">Shop</Link>
+          <Link href="/catalog" className="hover:text-gray-400">Shop</Link>
           <Link href="/orders" className="hover:text-gray-400">Orders</Link>
           <Link href="/redeem" className="hover:text-gray-400">Redeem</Link>
         </div>

@@ -1,4 +1,9 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
+const nextConfig = {
+  images: {
+    domains: ["i.ebayimg.com"], // Allow eBay images
+  },
+};
 
-export default nextConfig;
+export default nextConfig; // Use ES module export
+
