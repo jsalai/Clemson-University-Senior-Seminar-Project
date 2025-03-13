@@ -1,3 +1,4 @@
+import '../src/app/globals.css';
 import { useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
@@ -25,6 +26,7 @@ export default function DriverDashboard() {
           <Link href="/catalog" className="hover:text-gray-400">Shop</Link>
           <Link href="/orders" className="hover:text-gray-400">Orders</Link>
           <Link href="/redeem" className="hover:text-gray-400">Redeem</Link>
+          <Link href="/cart" className="hover:text-gray-400">Cart</Link>
         </div>
 
         {/* Right Side Account Dropdown */}
