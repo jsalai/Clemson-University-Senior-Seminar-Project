@@ -1,22 +1,26 @@
 import { useState, useEffect } from "react";
 
 export default function Profile() {
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const [currentUsername, setCurrentUsername] = useState("");
   const [currentEmail, setCurrentEmail] = useState("");
-  const [currentPassword, setCurrentPassword] = useState(""); // Assume password is hashed in real apps
+  const [currentPassword, setCurrentPassword] = useState("");
+
   const [flashMessage, setFlashMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    // Fetch user details from the backend API
     async function fetchUserData() {
       try {
-        const response = await fetch("/api/user"); // Replace with actual API route
+        const response = await fetch("/api/user");
         if (response.ok) {
           const data = await response.json();
+          setCurrentUsername(data.username);
           setCurrentEmail(data.email);
-          setCurrentPassword(data.password); // Don't store plaintext passwords in production
+          setCurrentPassword(data.password);
         }
       } catch (error) {
         console.error("Error fetching user data:", error);
@@ -25,7 +29,6 @@ export default function Profile() {
     fetchUserData();
   }, []);
 
-  // Function to validate email format
   const isValidEmail = (email) => {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailPattern.test(email);
@@ -34,14 +37,17 @@ export default function Profile() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Check if email or password hasn't changed
-    if ((email === currentEmail || email === "") && (password === currentPassword || password === "")) {
-      setFlashMessage("No changes detected. Email and password match current values.");
+    const updates = {};
+    if (username && username !== currentUsername) updates.username = username;
+    if (email && email !== currentEmail) updates.email = email;
+    if (password && password !== currentPassword) updates.password = password;
+
+    if (Object.keys(updates).length === 0) {
+      setFlashMessage("No changes detected.");
       return;
     }
 
-    // Validate new email if provided
-    if (email && email !== currentEmail && !isValidEmail(email)) {
+    if (updates.email && !isValidEmail(updates.email)) {
       setErrorMessage("Please enter a valid email address.");
       return;
     }
@@ -50,25 +56,27 @@ export default function Profile() {
       const response = await fetch("/api/update-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email && email !== currentEmail ? email : undefined, // Send only if changed
-          password: password && password !== currentPassword ? password : undefined, // Send only if changed
-        }),
+        body: JSON.stringify(updates),
       });
 
       if (response.ok) {
         setFlashMessage("Profile updated successfully!");
         setErrorMessage("");
 
-        // Update current email only if it was changed
-        if (email && email !== currentEmail) {
-          setCurrentEmail(email);
-          setEmail(""); // Clear input field after submission
+        if (updates.username) {
+          setCurrentUsername(updates.username);
+          setUsername("");
         }
-
-        setPassword(""); // Clear password field
+        if (updates.email) {
+          setCurrentEmail(updates.email);
+          setEmail("");
+        }
+        if (updates.password) {
+          setPassword("");
+        }
       } else {
-        setFlashMessage("Failed to update profile.");
+        const errorData = await response.json();
+        setFlashMessage(errorData.message || "Failed to update profile.");
       }
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -85,7 +93,18 @@ export default function Profile() {
         {errorMessage && <p className="mb-4 text-red-500">{errorMessage}</p>}
 
         <form onSubmit={handleSubmit}>
-          <label className="block mb-2">
+          <label className="block mb-4">
+            Reset username:
+            <input
+              type="text"
+              className="w-full p-2 border rounded-lg mt-1"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder={currentUsername || "Loading..."}
+            />
+          </label>
+
+          <label className="block mb-4">
             Reset email:
             <input
               type="email"
