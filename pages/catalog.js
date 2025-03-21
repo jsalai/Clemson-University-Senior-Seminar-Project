@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { FaHeart, FaShoppingCart } from "react-icons/fa";
 
 export default function Catalog() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("laptop");
+  const [wishlist, setWishlist] = useState([]);
+  const [cart, setCart] = useState([]);
 
   useEffect(() => {
     async function fetchProducts() {
@@ -20,7 +23,35 @@ export default function Catalog() {
       }
     }
     fetchProducts();
+
+    // Load wishlist and cart from localStorage
+    setWishlist(JSON.parse(localStorage.getItem("wishlist")) || []);
+    setCart(JSON.parse(localStorage.getItem("cart")) || []);
   }, [query]);
+
+  const addToWishlist = (product) => {
+    const updatedWishlist = [...wishlist, {
+      id: product.itemId,
+      title: product.title,
+      price: `${product.price.value} ${product.price.currency}`,
+      image: product.image?.imageUrl || "/images/placeholder.jpg",
+      url: product.itemWebUrl
+    }];
+    setWishlist(updatedWishlist);
+    localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
+  };
+
+  const addToCart = (product) => {
+    const updatedCart = [...cart, {
+      id: product.itemId,
+      title: product.title,
+      price: `${product.price.value} ${product.price.currency}`,
+      image: product.image?.imageUrl || "/images/placeholder.jpg",
+      url: product.itemWebUrl
+    }];
+    setCart(updatedCart);
+    localStorage.setItem("cart", JSON.stringify(updatedCart));
+  };
 
   return (
     <div className="bg-gray-100 min-h-screen p-6">
@@ -51,7 +82,7 @@ export default function Catalog() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {products.length > 0 ? (
             products.map((product) => (
-              <div key={product.itemId} className="bg-white p-4 rounded-lg shadow-md">
+              <div key={product.itemId} className="bg-white p-4 rounded-lg shadow-md relative">
                 <Image
                   src={product.image?.imageUrl || "/images/placeholder.jpg"}
                   alt={product.title}
@@ -73,6 +104,20 @@ export default function Catalog() {
                 >
                   View on eBay
                 </a>
+                <div className="flex justify-between mt-4">
+                  <button
+                    onClick={() => addToWishlist(product)}
+                    className="text-red-500 hover:text-red-700"
+                  >
+                    <FaHeart size={20} />
+                  </button>
+                  <button
+                    onClick={() => addToCart(product)}
+                    className="text-green-500 hover:text-green-700"
+                  >
+                    <FaShoppingCart size={20} />
+                  </button>
+                </div>
               </div>
             ))
           ) : (
@@ -83,4 +128,3 @@ export default function Catalog() {
     </div>
   );
 }
-
