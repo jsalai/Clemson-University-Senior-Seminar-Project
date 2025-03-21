@@ -1,80 +1,105 @@
-import { useState } from "react";
+import { useState, useEffect } from "react"; 
 import { useRouter } from "next/router";
 import Link from "next/link";
 import Image from "next/image";
-
+import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaSync } from "react-icons/fa";
+    
 export default function DriverDashboard() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [pointsData, setPointsData] = useState([
+    { label: "Available Points", value: 0 },
+    { label: "Points Earned This Month", value: 0 },
+    { label: "Points Deducted", value: 0 },
+    { label: "Points Spent", value: 0 },
+    { label: "Total Points All Time", value: 0 },
+  ]);
   const router = useRouter();
-
+      
+  useEffect(() => {
+    fetchPoints();
+  }, []);
+            
+  const fetchPoints = async () => {
+    try {
+      const response = await fetch(`/api/get-points?user_id=1`);
+      const data = await response.json();
+      setPointsData([
+        { label: "Available Points", value: data.availablePoints },
+        { label: "Points Earned This Month", value: data.earnedThisMonth },
+        { label: "Points Deducted", value: data.pointsDeducted },
+        { label: "Points Spent", value: data.pointsSpent },
+        { label: "Total Points All Time", value: data.totalPoints },
+      ]);
+    } catch (error) {
+      console.error("Failed to fetch points:", error);
+    }
+  };
+      
   const handleLogout = () => {
-    // Clear session storage
     localStorage.removeItem("userSession");
     sessionStorage.removeItem("userSession");
-
-    // Redirect to logout page for 2-second delay
-    router.push("/logout");
+    router.push("/logout");   
   };
-
+          
+  const navigationItems = [
+    { name: "Redeem Points", link: "/redeem", image: "/images/redeemPoints.png" },
+    { name: "Browse Catalog", link: "/catalog", image: "/images/browseCatalog.png" },
+    { name: "Driving Goals", link: "/goals", image: "/images/myGoals.png" },
+    { name: "My Orders", link: "/orders", image: "/images/myOrders.png" },
+    { name: "My Sponsors", link: "/sponsors", image: "/images/mySponsors.png" },
+    { name: "My Account", link: "/profile", image: "/images/myProfile.png" }, 
+  ];
+            
   return (
     <div className="bg-gray-100 min-h-screen">
       {/* Navigation Bar */}
       <nav className="bg-gray-900 text-white p-4 flex justify-between items-center w-full fixed top-0 left-0">
-        {/* Left Side Links */}
+        {/* Left Side Icons */}
         <div className="flex space-x-6">
-          <Link href="/catalog" className="hover:text-gray-400">Shop</Link>
-          <Link href="/orders" className="hover:text-gray-400">Orders</Link>
-          <Link href="/redeem" className="hover:text-gray-400">Redeem</Link>
+          <Link href="/homepage" className="hover:text-gray-400">
+            <FaHome size={24} />
+          </Link>
+          <Link href="/wishlist" className="hover:text-gray-400">
+            <FaHeart size={24} />
+          </Link>
+          <Link href="/cart" className="hover:text-gray-400">
+            <FaShoppingCart size={24} />
+          </Link>
         </div>
-
-        {/* Right Side Account Dropdown */}
-        <div className="relative">
-          <button
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="hover:text-gray-400 focus:outline-none"
-          >
-            Account ▼
-          </button>
-
-          {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-40 bg-white text-gray-800 rounded-lg shadow-lg z-10">
-              <Link href="/profile" className="block px-4 py-2 hover:bg-gray-200">
-                My Profile
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="block w-full text-left px-4 py-2 hover:bg-gray-200"
-              >
-                Logout
-              </button>
-            </div>
-          )}
-        </div>
+ 
+        {/* Right Side Logout Icon */}
+        <button onClick={handleLogout} className="hover:text-gray-400">
+          <FaSignOutAlt size={24} />
+        </button>
       </nav>
 
       {/* Main Page Content */}
-      <div className="flex flex-col items-center justify-center min-h-screen pt-16">
-        <h1 className="text-2xl text-gray-700 text-center mb-8">
-          Welcome to the Driver Dashboard!
-        </h1>
+      <div className="flex flex-col items-center justify-center pt-20 px-4">
+        <h1 className="text-2xl text-gray-700 text-center mb-8">Welcome to the Driver Dashboard!</h1>
 
-        {/* Grid Layout for Products */}
-        <div className="grid grid-cols-2 gap-8 w-full max-w-5xl px-4">
-          {[1, 2, 3, 4].map((_, index) => (
-            <div key={index} className="w-64 h-80 relative bg-gray-300 rounded-lg overflow-hidden">
-              <div className="w-full h-4/5">
-                <Image
-                  src="/images/coozie.jpg"
-                  alt="Box Image"
-                  width={300}
-                  height={250}
-                  objectFit="cover"
-                />
-              </div>
-              <div className="w-full h-1/5 bg-blue-500 text-white flex items-center justify-center text-lg font-semibold">
-                500 Points
-              </div>
+        {/* Points Section */}
+        <div className="grid grid-cols-5 gap-4 w-full max-w-6xl mb-6">
+          {pointsData.map((item, index) => (
+            <div key={index} className="p-4 text-center">
+              <p className="text-5xl font-bold text-gray-900">{item.value}</p>
+              <p className="text-sm font-medium text-gray-700 mt-2">{item.label}</p>
             </div>
+          ))}
+        </div>
+        <div className="w-full max-w-6xl flex justify-end items-center gap-4 mb-6">
+          <button onClick={fetchPoints} className="text-gray-700 hover:text-gray-900 flex items-center">
+            <FaSync size={20} className="mr-2" /> Refresh
+          </button>
+          <Link href="/pointsHistory" className="text-blue-500 hover:underline">See More</Link>
+        </div>
+
+        {/* Bottom Navigation Blocks with Set Height */}
+        <div className="grid grid-cols-6 gap-4 w-full max-w-7xl mt-8">
+          {navigationItems.map((item, index) => (
+            <Link key={index} href={item.link} className="h-70 p-10 bg-gray-200 border border-gray-400 text-center rounded-lg shadow hover:bg-gray-300 flex flex-col items-center justify-center">
+              <p className="text-lg font-semibold text-gray-700 mb-2">{item.name}</p>
+              <Image src={item.image} alt={item.name} width={60} height={60} />
+            </Link>
           ))}
         </div>
       </div>
