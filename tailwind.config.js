@@ -1,8 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class', // ✅ enables manual dark mode via class
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx}",  // ✅ Scan all Next.js pages
-    "./components/**/*.{js,ts,jsx,tsx}", // ✅ Scan all components
+    "./pages/**/*.{js,ts,jsx,tsx}",
+    "./components/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {},
