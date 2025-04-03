@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaCog } from 'react-icons/fa';
 import '../src/app/globals.css';
 
 export default function Redeem() {
@@ -8,51 +10,74 @@ export default function Redeem() {
   const [minutes, setMinutes] = useState('');
   const [trips, setTrips] = useState('');
   const [points, setPoints] = useState(null);
+  const [submissionCount, setSubmissionCount] = useState(0);
 
-  // Multiplicative values for point calculation
+  const router = useRouter();
+
+  const handleLogout = () => {
+    localStorage.removeItem("userSession");
+    sessionStorage.removeItem("userSession");
+    router.push("/logout");
+  };
+
   const MILES_MULTIPLIER = 2;
   const MINUTES_MULTIPLIER = 1;
   const TRIPS_MULTIPLIER = 5;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Convert input values to integers
     const milesInt = parseInt(miles) || 0;
     const minutesInt = parseInt(minutes) || 0;
     const tripsInt = parseInt(trips) || 0;
 
-    // Calculate redeemed points
     const totalPoints =
       milesInt * MILES_MULTIPLIER +
       minutesInt * MINUTES_MULTIPLIER +
       tripsInt * TRIPS_MULTIPLIER;
 
-    setPoints(totalPoints);
+    const driverId = 1; // Temporary; replace with actual session user ID later
+
+    try {
+      const res = await fetch('/api/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ driverId, points: totalPoints }),
+      });
+
+      if (!res.ok) throw new Error('Failed to update driver points');
+
+      setPoints(totalPoints);
+      setSubmissionCount((prev) => prev + 1);
+      setMiles('');
+      setMinutes('');
+      setTrips('');
+      setShowForm(false);
+    } catch (err) {
+      console.error(err);
+      alert('Error submitting driving report');
+    }
   };
 
   return (
     <div className="bg-gray-100 min-h-screen">
-      {/* Navigation Bar */}
-      <nav className="bg-gray-900 text-white p-4 flex justify-between items-center w-full fixed top-0 left-0">
-        {/* Left Side Links */}
+      {/* Gradient Navigation Bar */}
+      <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between items-center fixed top-0 left-0 w-full shadow-lg z-50">
         <div className="flex space-x-6">
-          <Link href="/cart" className="hover:text-gray-400">Cart</Link>
-          <Link href="/shop" className="hover:text-gray-400">Shop</Link>
-          <Link href="/orders" className="hover:text-gray-400">Orders</Link>
-          <Link href="/redeem" className="hover:text-gray-400">Redeem</Link>
+          <Link href="/homepage" className="hover:text-gray-300" title="Home"><FaHome size={22} /></Link>
+          <Link href="/wishlist" className="hover:text-gray-300" title="Wishlist"><FaHeart size={22} /></Link>
+          <Link href="/cart" className="hover:text-gray-300" title="Cart"><FaShoppingCart size={22} /></Link>
+          <Link href="/settings" className="hover:text-gray-300" title="Settings"><FaCog size={22} /></Link>
         </div>
-
-        {/* Right Side Account Link */}
-        <div>
-          <Link href="/account" className="hover:text-gray-400">Account</Link>
-        </div>
+        <button onClick={handleLogout} className="hover:text-gray-300" title="Logout">
+          <FaSignOutAlt size={22} />
+        </button>
       </nav>
 
-      {/* Main Page Content (Pushed Down to Avoid Overlapping) */}
-      <div className="flex flex-col justify-center items-center min-h-screen pt-20">
-        <h1 className="text-2xl text-gray-700 mb-6">
-          Submit driving reports to redeem points
+      {/* Page Content */}
+      <div className="flex flex-col justify-center items-center min-h-screen pt-24 px-4">
+        <h1 className="text-2xl text-gray-700 mb-6 text-center">
+          Submit a Driving Report to Redeem Points
         </h1>
 
         {!showForm ? (
@@ -60,12 +85,12 @@ export default function Redeem() {
             onClick={() => setShowForm(true)}
             className="px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition"
           >
-            New Driving Report
+            {submissionCount === 0 ? 'New Driving Report' : 'Submit Another Report'}
           </button>
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="bg-white p-6 rounded-lg shadow-lg w-96 mt-4"
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md mt-4"
           >
             <h2 className="text-xl font-semibold mb-4">Enter Driving Data</h2>
 
@@ -111,9 +136,11 @@ export default function Redeem() {
           </form>
         )}
 
-        {points !== null && (
-          <div className="mt-4 text-lg font-semibold text-gray-700">
-            Points Redeemed: {points}
+        {points !== null && !showForm && (
+          <div className="mt-6 text-center">
+            <div className="text-lg font-semibold text-green-700">
+              Points Redeemed: {points}
+            </div>
           </div>
         )}
       </div>

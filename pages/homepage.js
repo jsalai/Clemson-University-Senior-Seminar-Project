@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import Image from "next/image";
 import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaSync, FaCog } from "react-icons/fa";
-
+import '../src/app/globals.css';
 export default function DriverDashboard() {
   const [pointsData, setPointsData] = useState([
     { label: "Available Points", value: 0 },
