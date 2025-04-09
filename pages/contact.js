@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaCog } from "react-icons/fa";
+import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaCog, FaQuestion} from "react-icons/fa";
 
 import '../src/app/globals.css';
 
@@ -58,6 +58,7 @@ export default function Contact() {
           <Link href="/wishlist" className="hover:text-gray-300" title="Wishlist"><FaHeart size={22} /></Link>
           <Link href="/cart" className="hover:text-gray-300" title="Cart"><FaShoppingCart size={22} /></Link>
           <Link href="/settings" className="hover:text-gray-300" title="Settings"><FaCog size={22} /></Link>
+          <Link href="/contact" className="hover:text-gray-300" title="Contact"><FaQuestion size={22} /></Link>
         </div>
 
         {/* Logout Button */}

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaStar } from "react-icons/fa";
+import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaStar, FaSync, FaCog, FaQuestion } from "react-icons/fa";
+
 import '../src/app/globals.css';
 
 export default function Feedback() {
@@ -20,22 +21,42 @@ export default function Feedback() {
     router.push("/logout");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Rating:", rating);
-    console.log("Email:", email);
-    console.log("Comment:", comment);
-    console.log("Q1:", question1);
-    console.log("Q2:", question2);
-    alert("Thank you for your feedback! (Mock submission)");
-    // Reset form
-    setRating(0);
-    setHover(0);
-    setEmail("");
-    setComment("");
-    setQuestion1("");
-    setQuestion2("");
+  
+    const feedback = {
+      rating,
+      question1,
+      question2,
+      email,
+      comment,
+    };
+  
+    try {
+      const res = await fetch('/api/save-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(feedback),
+      });
+  
+      if (res.ok) {
+        alert("Thank you for your feedback!");
+        setRating(0);
+        setHover(0);
+        setEmail("");
+        setComment("");
+        setQuestion1("");
+        setQuestion2("");
+      } else {
+        const error = await res.json();
+        alert(`Failed to submit feedback: ${error.message}`);
+      }
+    } catch (err) {
+      console.error("Feedback error:", err);
+      alert("There was an error sending your feedback. Try again later.");
+    }
   };
+  
 
   return (
     <div className="bg-gray-100 min-h-screen">
@@ -47,6 +68,7 @@ export default function Feedback() {
           <Link href="/wishlist" className="hover:text-gray-300" title="Wishlist"><FaHeart size={22} /></Link>
           <Link href="/cart" className="hover:text-gray-300" title="Cart"><FaShoppingCart size={22} /></Link>
           <Link href="/settings" className="hover:text-gray-300" title="Settings"><FaCog size={22} /></Link>
+          <Link href="/contact" className="hover:text-gray-300" title="Contact"><FaQuestion size={22} /></Link>
         </div>
 
         {/* Logout Button */}
