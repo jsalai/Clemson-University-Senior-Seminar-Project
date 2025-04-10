@@ -1,55 +1,95 @@
-import { useState } from "react";
 import Link from "next/link";
+import {
+  FaHome,
+  FaUserFriends,
+  FaChartBar,
+  FaSignOutAlt,
+  FaUserPlus,
+  FaUserTie,
+  FaUserEdit,
+  FaIdBadge,
+} from "react-icons/fa";
 
 export default function AdminDashboard() {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-
   return (
     <div className="bg-gray-100 min-h-screen">
-      {/* Navigation Bar */}
-      <nav className="bg-gray-900 text-white p-4 flex justify-between items-center w-full fixed top-0 left-0">
-        {/* Left Side Links */}
-        <div className="flex space-x-6">
-          <Link href="/driverDash" className="hover:text-gray-400">Drivers</Link>
-          <Link href="/sponsorDash" className="hover:text-gray-400">Sponsors</Link>
-          <Link href="/adminDash" className="hover:text-gray-400 font-bold">Admin</Link>
+      {/* Navbar */}
+      <nav className="bg-gray-900 text-white p-4 flex justify-between items-center fixed top-0 left-0 right-0 z-10">
+        {/* Left Icon-only Navigation */}
+        <div className="flex space-x-6 items-center">
+          <Link href="/" className="hover:text-gray-400">
+            <FaHome className="text-xl" />
+          </Link>
+          <Link href="/sponsorHierarchy" className="hover:text-gray-400">
+            <FaUserFriends className="text-xl" />
+          </Link>
+          <Link href="/reports" className="hover:text-gray-400">
+            <FaChartBar className="text-xl" />
+          </Link>
         </div>
 
-        {/* Right Side: My Profile Dropdown */}
-        <div className="relative">
-          <button
-            className="hover:text-gray-400 focus:outline-none"
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-          >
-            Account ▼
-          </button>
-
-          {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-40 bg-white text-gray-900 shadow-lg rounded-lg">
-              <Link
-                href="/profile"
-                className="block px-4 py-2 hover:bg-gray-200"
-                onClick={() => setDropdownOpen(false)}
-              >
-                My Profile
-              </Link>
-              <Link
-                href="/logout"
-                className="block px-4 py-2 hover:bg-gray-200"
-                onClick={() => setDropdownOpen(false)}
-              >
-                Logout
-              </Link>
-            </div>
-          )}
-        </div>
+        {/* Right: Logout Icon Only */}
+        <Link href="/logout" className="hover:text-gray-400">
+          <FaSignOutAlt className="text-xl" />
+        </Link>
       </nav>
 
-      {/* Main Page Content */}
-      <div className="flex flex-col items-center justify-center min-h-screen pt-16">
-        <h1 className="text-2xl text-gray-700 text-center mb-8">
-          Welcome to the Admin Dashboard
+      {/* Main Content */}
+      <div className="pt-24 px-6 flex flex-col items-center">
+        <h1 className="text-3xl font-semibold text-gray-700 mb-10 text-center">
+          Welcome to the Admin Dashboard!
         </h1>
+
+        {/* Action Tiles */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-6xl">
+          {/* Add Driver */}
+          <Link
+            href="/addDriver"
+            className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
+          >
+            <div className="flex flex-col items-center">
+              <FaUserPlus className="text-2xl mb-2 text-gray-800" />
+              <h2 className="text-xl font-bold text-gray-800 mb-1">Add Driver</h2>
+              <p className="text-gray-800 text-sm">Create a new driver account and assign to sponsor.</p>
+            </div>
+          </Link>
+
+          {/* Add Sponsor */}
+          <Link
+            href="/addSponsor"
+            className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
+          >
+            <div className="flex flex-col items-center">
+              <FaUserTie className="text-2xl mb-2 text-gray-800" />
+              <h2 className="text-xl font-bold text-gray-800 mb-1">Add Sponsor</h2>
+              <p className="text-gray-800 text-sm">Register a new sponsor to the system.</p>
+            </div>
+          </Link>
+
+          {/* Edit User */}
+          <Link
+            href="/editUser"
+            className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
+          >
+            <div className="flex flex-col items-center">
+              <FaUserEdit className="text-2xl mb-2 text-gray-800" />
+              <h2 className="text-xl font-bold text-gray-800 mb-1">Edit User</h2>
+              <p className="text-gray-800 text-sm">Search and modify user details or reset roles.</p>
+            </div>
+          </Link>
+
+          {/* My Profile */}
+          <Link
+            href="/profile"
+            className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
+          >
+            <div className="flex flex-col items-center">
+              <FaIdBadge className="text-2xl mb-2 text-gray-800" />
+              <h2 className="text-xl font-bold text-gray-800 mb-1">My Profile</h2>
+              <p className="text-gray-800 text-sm">View or update your profile information.</p>
+            </div>
+          </Link>
+        </div>
       </div>
     </div>
   );

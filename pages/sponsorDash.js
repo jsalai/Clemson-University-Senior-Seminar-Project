@@ -74,7 +74,7 @@ export default function SponsorDashboard() {
           <Link href="/sponsor-dashboard" className="hover:text-gray-400">
             <FaHome size={24} />
           </Link>
-          <Link href="/sponsors" className="hover:text-gray-400">
+          <Link href="/sponsorHierarchy" className="hover:text-gray-400">
             <FaUsers size={24} />
           </Link>
           <Link href="/reports" className="hover:text-gray-400">
