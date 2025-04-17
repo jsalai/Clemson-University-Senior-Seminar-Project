@@ -45,7 +45,7 @@ export default function SignUp() {
         if (formData.role === "admin") {
           router.push("/dashboard/admin");
         } else if (formData.role === "driver") {
-          router.push("/dashboard/driver");
+          router.push("/homepage");
         } else if (formData.role === "sponsor") {
           router.push("/dashboard/sponsor");
         } else {

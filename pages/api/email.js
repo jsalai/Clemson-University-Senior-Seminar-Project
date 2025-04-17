@@ -17,13 +17,13 @@ export default async function handler(req, res) {
     const transporter = nodemailer.createTransport({
       service: 'Gmail', // or use your own SMTP
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+        user: "mckomisarek@gmail.com",
+        pass: "oktvwvlmppvammpn",
       },
     });
 
     const mailOptions = {
-      from: `"My App" <${process.env.EMAIL_USER}>`,
+      from: `"My App" <${"mckomisarek@gmail.com"}>`,
       to,
       subject,
       text,
