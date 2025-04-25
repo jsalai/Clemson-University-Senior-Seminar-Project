@@ -1,3 +1,5 @@
+// pages/adminDash.js
+
 import Link from "next/link";
 import {
   FaHome,
@@ -8,6 +10,7 @@ import {
   FaUserTie,
   FaUserEdit,
   FaIdBadge,
+  FaClipboardList,
 } from "react-icons/fa";
 
 export default function AdminDashboard() {
@@ -15,7 +18,6 @@ export default function AdminDashboard() {
     <div className="bg-gray-100 min-h-screen">
       {/* Navbar */}
       <nav className="bg-gray-900 text-white p-4 flex justify-between items-center fixed top-0 left-0 right-0 z-10">
-        {/* Left Icon-only Navigation */}
         <div className="flex space-x-6 items-center">
           <Link href="/" className="hover:text-gray-400">
             <FaHome className="text-xl" />
@@ -27,8 +29,6 @@ export default function AdminDashboard() {
             <FaChartBar className="text-xl" />
           </Link>
         </div>
-
-        {/* Right: Logout Icon Only */}
         <Link href="/logout" className="hover:text-gray-400">
           <FaSignOutAlt className="text-xl" />
         </Link>
@@ -47,11 +47,13 @@ export default function AdminDashboard() {
             href="/addDriver"
             className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
           >
-            <div className="flex flex-col items-center">
-              <FaUserPlus className="text-2xl mb-2 text-gray-800" />
-              <h2 className="text-xl font-bold text-gray-800 mb-1">Add Driver</h2>
-              <p className="text-gray-800 text-sm">Create a new driver account and assign to sponsor.</p>
-            </div>
+            <FaUserPlus className="text-2xl mb-2 text-gray-800" />
+            <h2 className="text-xl font-bold text-gray-800 mb-1">
+              Add Driver
+            </h2>
+            <p className="text-gray-800 text-sm">
+              Create a new driver account and assign to sponsor.
+            </p>
           </Link>
 
           {/* Add Sponsor */}
@@ -59,11 +61,13 @@ export default function AdminDashboard() {
             href="/addSponsor"
             className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
           >
-            <div className="flex flex-col items-center">
-              <FaUserTie className="text-2xl mb-2 text-gray-800" />
-              <h2 className="text-xl font-bold text-gray-800 mb-1">Add Sponsor</h2>
-              <p className="text-gray-800 text-sm">Register a new sponsor to the system.</p>
-            </div>
+            <FaUserTie className="text-2xl mb-2 text-gray-800" />
+            <h2 className="text-xl font-bold text-gray-800 mb-1">
+              Add Sponsor
+            </h2>
+            <p className="text-gray-800 text-sm">
+              Register a new sponsor to the system.
+            </p>
           </Link>
 
           {/* Edit User */}
@@ -71,11 +75,13 @@ export default function AdminDashboard() {
             href="/editUser"
             className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
           >
-            <div className="flex flex-col items-center">
-              <FaUserEdit className="text-2xl mb-2 text-gray-800" />
-              <h2 className="text-xl font-bold text-gray-800 mb-1">Edit User</h2>
-              <p className="text-gray-800 text-sm">Search and modify user details or reset roles.</p>
-            </div>
+            <FaUserEdit className="text-2xl mb-2 text-gray-800" />
+            <h2 className="text-xl font-bold text-gray-800 mb-1">
+              Edit User
+            </h2>
+            <p className="text-gray-800 text-sm">
+              Search and modify user details or reset roles.
+            </p>
           </Link>
 
           {/* My Profile */}
@@ -83,11 +89,27 @@ export default function AdminDashboard() {
             href="/profile"
             className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
           >
-            <div className="flex flex-col items-center">
-              <FaIdBadge className="text-2xl mb-2 text-gray-800" />
-              <h2 className="text-xl font-bold text-gray-800 mb-1">My Profile</h2>
-              <p className="text-gray-800 text-sm">View or update your profile information.</p>
-            </div>
+            <FaIdBadge className="text-2xl mb-2 text-gray-800" />
+            <h2 className="text-xl font-bold text-gray-800 mb-1">
+              My Profile
+            </h2>
+            <p className="text-gray-800 text-sm">
+              View or update your profile information.
+            </p>
+          </Link>
+
+          {/* View Driver Applications */}
+          <Link
+            href="/admin/applications"
+            className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
+          >
+            <FaClipboardList className="text-2xl mb-2 text-gray-800" />
+            <h2 className="text-xl font-bold text-gray-800 mb-1">
+              View Driver Applications
+            </h2>
+            <p className="text-gray-800 text-sm">
+              Review all pending, accepted, or rejected applications.
+            </p>
           </Link>
         </div>
       </div>

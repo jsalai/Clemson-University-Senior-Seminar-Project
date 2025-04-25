@@ -46,7 +46,7 @@ export default function DriverDashboard() {
     { name: "Browse Catalog", link: "/catalog", image: "/images/browseCatalog.png" },
     { name: "Driving Goals", link: "/goals", image: "/images/myGoals.png" },
     { name: "My Orders", link: "/orders", image: "/images/myOrders.png" },
-    { name: "My Sponsors", link: "/sponsors", image: "/images/mySponsors.png" },
+    { name: "My Sponsors", link: "/driver/sponsors", image: "/images/mySponsors.png" },
     { name: "My Account", link: "/profile", image: "/images/myProfile.png" },
     { name: "Submit Feedback", link: "/feedback", image: "/images/feedback.png" },
 
