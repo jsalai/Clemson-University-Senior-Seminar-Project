@@ -1,6 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from "react"; 
+import { useRouter } from "next/router";
+import Link from "next/link";
 import Image from "next/image";
-import { FaHeart, FaShoppingCart } from "react-icons/fa";
+import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaSync, FaCog, FaQuestion } from "react-icons/fa";
+import '../src/app/globals.css';
 
 export default function Catalog() {
   const [products, setProducts] = useState([]);
@@ -8,6 +11,12 @@ export default function Catalog() {
   const [query, setQuery] = useState("laptop");
   const [wishlist, setWishlist] = useState([]);
   const [cart, setCart] = useState([]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("userSession");
+    sessionStorage.removeItem("userSession");
+    router.push("/logout");
+  };
 
   useEffect(() => {
     async function fetchProducts() {
@@ -54,7 +63,27 @@ export default function Catalog() {
   };
 
   return (
-    <div className="bg-gray-100 min-h-screen p-6">
+    
+      <div className="bg-gray-100 min-h-screen p-6 pt-24">
+
+
+      {/* Navigation Bar */}
+      <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between items-center fixed top-0 left-0 w-full shadow-lg z-50">
+        {/* Left Side Icons */}
+        <div className="flex space-x-6">
+          <Link href="/homepage" className="hover:text-gray-300" title="Home"><FaHome size={22} /></Link>
+          <Link href="/wishlist" className="hover:text-gray-300" title="Wishlist"><FaHeart size={22} /></Link>
+          <Link href="/cart" className="hover:text-gray-300" title="Cart"><FaShoppingCart size={22} /></Link>
+          <Link href="/settings" className="hover:text-gray-300" title="Settings"><FaCog size={22} /></Link>
+          <Link href="/contact" className="hover:text-gray-300" title="Contact"><FaQuestion size={22} /></Link>
+        </div>
+
+        {/* Logout Button */}
+        <button onClick={handleLogout} className="hover:text-gray-300" title="Logout">
+          <FaSignOutAlt size={22} />
+        </button>
+      </nav>
+    
       <h1 className="text-3xl font-semibold text-gray-700 text-center mb-6">
         eBay Product Catalog
       </h1>
