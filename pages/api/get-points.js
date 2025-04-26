@@ -1,31 +1,66 @@
-import mysql from "mysql2/promise";
-
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  waitForConnections: true,
-  connectionLimit: 10,  // Limits the number of connections
-  queueLimit: 0
-});
+// pages/api/get-points.js
+import db from '../../lib/db';
 
 export default async function handler(req, res) {
-  try {
-    const [rows] = await pool.execute(
-      `SELECT 
-         (SELECT points_after FROM Points_Change WHERE user_id = ? ORDER BY change_date DESC LIMIT 1) AS totalPoints,
-         (SELECT SUM(points_added) FROM Points_Change WHERE user_id = ? AND change_type = 'addition' AND change_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH)) AS earnedThisMonth,
-         (SELECT SUM(points_added) FROM Points_Change WHERE user_id = ? AND change_type = 'deduction') AS pointsDeducted,
-         (SELECT SUM(points_added) FROM Points_Change WHERE user_id = ? AND change_type = 'deduction' AND change_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH)) AS pointsSpent,
-         (SELECT SUM(points_added) FROM Points_Change WHERE user_id = ?) AS availablePoints`,
-      [req.query.user_id, req.query.user_id, req.query.user_id, req.query.user_id, req.query.user_id]
-    );
+  const userId = parseInt(req.query.user_id, 10);
+  if (!userId) return res.status(400).json({ error: 'Missing user_id' });
 
-    res.status(200).json(rows[0]);
-  } catch (error) {
-    console.error("Database connection error:", error);
-    res.status(500).json({ error: "Failed to connect to database" });
-  }
+  // 1) Available balance from cache
+  const [balRows] = await db.execute(
+    'SELECT current_points FROM Points_Balance WHERE user_id = ?',
+    [userId]
+  );
+  const availablePoints = balRows.length ? balRows[0].current_points : 0;
+
+  // start of month
+  const startOfMonth = new Date();
+  startOfMonth.setDate(1);
+  startOfMonth.setHours(0, 0, 0, 0);
+
+  // 2a) earned this month
+  const [[{ earned }]] = await db.execute(
+    `SELECT COALESCE(SUM(points_added),0) AS earned
+     FROM Points_Change
+     WHERE user_id = ?
+       AND change_type = 'addition'
+       AND change_date >= ?`,
+    [userId, startOfMonth]
+  );
+
+  // 2b) deducted this month
+  const [[{ deducted }]] = await db.execute(
+    `SELECT COALESCE(SUM(points_added),0) AS deducted
+     FROM Points_Change
+     WHERE user_id = ?
+       AND change_type = 'deduction'
+       AND change_date >= ?`,
+    [userId, startOfMonth]
+  );
+
+  // 2c) all-time added
+  const [[{ totalAdded }]] = await db.execute(
+    `SELECT COALESCE(SUM(points_added),0) AS totalAdded
+     FROM Points_Change
+     WHERE user_id = ?
+       AND change_type = 'addition'`,
+    [userId]
+  );
+
+  // 2d) all-time deducted
+  const [[{ totalDeducted }]] = await db.execute(
+    `SELECT COALESCE(SUM(points_added),0) AS totalDeducted
+     FROM Points_Change
+     WHERE user_id = ?
+       AND change_type = 'deduction'`,
+    [userId]
+  );
+
+  return res.json({
+    availablePoints,
+    earnedThisMonth: earned,
+    pointsDeducted:  deducted,
+    pointsSpent:     totalDeducted,
+    totalPoints:     totalAdded
+  });
 }
 

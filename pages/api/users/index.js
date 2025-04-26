@@ -1,23 +1,28 @@
-// pages/api/users/index.js
-
-import { db } from "../../../lib/db";
+import db from "../../../lib/db";
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
-    const { search } = req.query;
-    let sql = `
-      SELECT user_id, username, email, role, sponsor_id
-        FROM User`;
-    const params = [];
-
-    if (search) {
-      sql += ` WHERE username LIKE ? OR email LIKE ?`;
-      params.push(`%${search}%`, `%${search}%`);
-    }
+    const { role } = req.query;
 
     try {
+      let sql;
+      let params = [];
+
+      if (role === 'driver') {
+        sql = `
+          SELECT u.user_id, u.username, u.email, u.role, COALESCE(pb.current_points, 0) AS points
+          FROM User u
+          LEFT JOIN Points_Balance pb ON u.user_id = pb.user_id
+          WHERE u.role = ?
+        `;
+        params.push(role);
+      } else {
+        sql = `SELECT user_id, username, email, role FROM User WHERE role = ?`;
+        params.push(role);
+      }
+
       const [rows] = await db.execute(sql, params);
-      return res.json(rows);
+      return res.status(200).json(rows);
     } catch (err) {
       console.error(err);
       return res.status(500).json({ error: err.message });

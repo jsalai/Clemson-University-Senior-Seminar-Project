@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaCog, FaQuestion} from "react-icons/fa";
 
-import '../src/app/globals.css';
 
 export default function Contact() {
   const router = useRouter();

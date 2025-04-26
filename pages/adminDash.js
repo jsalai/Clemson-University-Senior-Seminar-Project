@@ -1,6 +1,6 @@
-// pages/adminDash.js
-
+import { useState } from "react";
 import Link from "next/link";
+import SponsorDriverList from "../components/SponsorDriverList";
 import {
   FaHome,
   FaUserFriends,
@@ -14,17 +14,23 @@ import {
 } from "react-icons/fa";
 
 export default function AdminDashboard() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  function handlePeopleClick() {
+    setSidebarOpen(true);
+  }
+
   return (
-    <div className="bg-gray-100 min-h-screen">
+    <div className="bg-gray-100 min-h-screen relative">
       {/* Navbar */}
       <nav className="bg-gray-900 text-white p-4 flex justify-between items-center fixed top-0 left-0 right-0 z-10">
         <div className="flex space-x-6 items-center">
           <Link href="/" className="hover:text-gray-400">
             <FaHome className="text-xl" />
           </Link>
-          <Link href="/sponsorHierarchy" className="hover:text-gray-400">
+          <button onClick={handlePeopleClick} className="hover:text-gray-400">
             <FaUserFriends className="text-xl" />
-          </Link>
+          </button>
           <Link href="/reports" className="hover:text-gray-400">
             <FaChartBar className="text-xl" />
           </Link>
@@ -48,9 +54,7 @@ export default function AdminDashboard() {
             className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
           >
             <FaUserPlus className="text-2xl mb-2 text-gray-800" />
-            <h2 className="text-xl font-bold text-gray-800 mb-1">
-              Add Driver
-            </h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-1">Add Driver</h2>
             <p className="text-gray-800 text-sm">
               Create a new driver account and assign to sponsor.
             </p>
@@ -62,9 +66,7 @@ export default function AdminDashboard() {
             className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
           >
             <FaUserTie className="text-2xl mb-2 text-gray-800" />
-            <h2 className="text-xl font-bold text-gray-800 mb-1">
-              Add Sponsor
-            </h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-1">Add Sponsor</h2>
             <p className="text-gray-800 text-sm">
               Register a new sponsor to the system.
             </p>
@@ -76,9 +78,7 @@ export default function AdminDashboard() {
             className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
           >
             <FaUserEdit className="text-2xl mb-2 text-gray-800" />
-            <h2 className="text-xl font-bold text-gray-800 mb-1">
-              Edit User
-            </h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-1">Edit User</h2>
             <p className="text-gray-800 text-sm">
               Search and modify user details or reset roles.
             </p>
@@ -90,9 +90,7 @@ export default function AdminDashboard() {
             className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
           >
             <FaIdBadge className="text-2xl mb-2 text-gray-800" />
-            <h2 className="text-xl font-bold text-gray-800 mb-1">
-              My Profile
-            </h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-1">My Profile</h2>
             <p className="text-gray-800 text-sm">
               View or update your profile information.
             </p>
@@ -113,6 +111,9 @@ export default function AdminDashboard() {
           </Link>
         </div>
       </div>
+
+      {/* Sidebar for Sponsor/Driver List */}
+      <SponsorDriverList open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
     </div>
   );
 }

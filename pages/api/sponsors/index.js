@@ -1,34 +1,31 @@
 // pages/api/sponsors/index.js
 
-import { db } from "../../../lib/db";
+import db from '../../../lib/db';    // ← default import, not { db }
 
 export default async function handler(req, res) {
-  if (req.method === "GET") {
-    const [rows] = await db.execute(
-      "SELECT sponsor_id, name, contact_email, contact_phone FROM Sponsor"
-    );
-    return res.json(rows);
-  }
-
-  if (req.method === "POST") {
-    const { name, contact_email, contact_phone } = req.body;
-    if (!name) {
-      return res.status(400).json({ error: "Name is required" });
-    }
+  if (req.method === 'GET') {
     try {
-      const [result] = await db.execute(
-        `INSERT INTO Sponsor (name, contact_email, contact_phone)
-         VALUES (?, ?, ?)`,
-        [name, contact_email || null, contact_phone || null]
+      const [rows] = await db.execute(
+        `SELECT 
+           sponsor_id AS sponsor_id, 
+           name, 
+           contact_email, 
+           contact_phone 
+         FROM Sponsor`
       );
-      return res.status(201).json({ sponsorId: result.insertId });
+      return res.status(200).json(rows);
     } catch (err) {
-      console.error(err);
-      return res.status(500).json({ error: err.message });
+      console.error('API /api/sponsors GET error:', err);
+      return res.status(500).json({ error: 'Could not load sponsors' });
     }
   }
 
-  res.setHeader("Allow", ["GET", "POST"]);
+  // (If you still need POST, leave it here; otherwise just respond 405)
+  if (req.method === 'POST') {
+    // … your existing POST handler …
+  }
+
+  res.setHeader('Allow', ['GET', 'POST']);
   res.status(405).end(`Method ${req.method} Not Allowed`);
 }
 
