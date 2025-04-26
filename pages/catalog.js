@@ -3,7 +3,6 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import Image from "next/image";
 import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaSync, FaCog, FaQuestion } from "react-icons/fa";
-import '../src/app/globals.css';
 
 export default function Catalog() {
   const [products, setProducts] = useState([]);

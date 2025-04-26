@@ -1,108 +1,119 @@
-// pages/editUser.js
-
-import { useState } from "react";
-import { useRouter } from "next/router";
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 
 export default function EditUser() {
-  const [search, setSearch]     = useState("");
-  const [users, setUsers]       = useState([]);
-  const [loading, setLoading]   = useState(false);
-  const router                  = useRouter();
+  const [users, setUsers] = useState([]);
+  const [roleFilter, setRoleFilter] = useState('driver');
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
 
-  const doSearch = async () => {
-    if (!search) return;
-    setLoading(true);
-    const res = await fetch(
-      `/api/users?search=${encodeURIComponent(search)}`
-    );
-    const data = await res.json();
-    setUsers(data);
-    setLoading(false);
-  };
+  const router = useRouter();
 
-  const updateField = async (id, field, value) => {
-    await fetch(`/api/users/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ [field]: value }),
-    });
-    setUsers((prev) =>
-      prev.map((u) => (u.user_id === id ? { ...u, [field]: value } : u))
-    );
-  };
-
-  // ensure only admins
   useEffect(() => {
-    const raw = localStorage.getItem("userSession");
-    if (!raw) return router.replace("/login");
-    const sess = JSON.parse(raw);
-    if (sess.role !== "admin") return router.replace("/login");
-  }, [router]);
+    fetch(`/api/users?role=${roleFilter}`)
+      .then((res) => res.json())
+      .then(setUsers);
+  }, [roleFilter]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    await fetch(`/api/users/${selectedUser.user_id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: selectedUser.username,
+        email: selectedUser.email,
+        password: newPassword,
+        points: selectedUser.role === 'driver' ? selectedUser.points : undefined,
+      }),
+    });
+
+    setSelectedUser(null);
+    setNewPassword('');
+    router.reload();
+  };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <h1 className="text-2xl font-bold mb-6">Edit User</h1>
+    <div className="p-6 bg-gray-100 min-h-screen">
+      <select
+        value={roleFilter}
+        onChange={(e) => setRoleFilter(e.target.value)}
+        className="mb-4 p-2 border rounded-md bg-white shadow-sm"
+      >
+        <option value="admin">Admins</option>
+        <option value="sponsor">Sponsors</option>
+        <option value="driver">Drivers</option>
+      </select>
 
-      <div className="mb-4 flex">
-        <input
-          type="text"
-          placeholder="Search by username or email"
-          className="flex-grow p-2 border rounded"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <button
-          onClick={doSearch}
-          className="ml-2 px-4 py-2 bg-blue-600 text-white rounded"
-        >
-          {loading ? "…" : "Search"}
-        </button>
-      </div>
-
-      {users.length > 0 && (
-        <table className="w-full bg-white rounded shadow overflow-hidden text-left">
-          <thead className="bg-gray-200 text-sm text-gray-700">
-            <tr>
-              <th className="px-4 py-2">Username</th>
-              <th className="px-4 py-2">Email</th>
-              <th className="px-4 py-2">Role</th>
-              <th className="px-4 py-2">Sponsor ID</th>
+      <table className="min-w-full bg-white shadow-md rounded-md overflow-hidden">
+        <thead className="bg-gray-200 text-gray-700">
+          <tr>
+            <th className="py-2 px-4">Username</th>
+            <th className="py-2 px-4">Email</th>
+            {roleFilter === 'driver' && <th className="py-2 px-4">Points</th>}
+            <th className="py-2 px-4">Role</th>
+            <th className="py-2 px-4">Edit</th>
+          </tr>
+        </thead>
+        <tbody className="text-gray-800">
+          {users.map((user) => (
+            <tr key={user.user_id} className="border-b hover:bg-gray-50">
+              <td className="py-2 px-4">{user.username}</td>
+              <td className="py-2 px-4">{user.email}</td>
+              {roleFilter === 'driver' && <td className="py-2 px-4">{user.points}</td>}
+              <td className="py-2 px-4">{user.role}</td>
+              <td className="py-2 px-4">
+                <button
+                  className="text-blue-500 hover:underline"
+                  onClick={() => setSelectedUser(user)}
+                >
+                  Edit
+                </button>
+              </td>
             </tr>
-          </thead>
-          <tbody className="text-gray-800">
-            {users.map((u) => (
-              <tr key={u.user_id} className="border-t hover:bg-gray-50">
-                <td className="px-4 py-2">{u.username}</td>
-                <td className="px-4 py-2">{u.email}</td>
-                <td className="px-4 py-2">
-                  <select
-                    value={u.role}
-                    onChange={(e) =>
-                      updateField(u.user_id, "role", e.target.value)
-                    }
-                    className="p-1 border rounded"
-                  >
-                    <option value="admin">Admin</option>
-                    <option value="driver">Driver</option>
-                    <option value="sponsor_user">Sponsor User</option>
-                  </select>
-                </td>
-                <td className="px-4 py-2">
-                  <input
-                    type="number"
-                    value={u.sponsor_id || ""}
-                    onChange={(e) =>
-                      updateField(u.user_id, "sponsor_id", e.target.value)
-                    }
-                    className="w-20 p-1 border rounded"
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+          ))}
+        </tbody>
+      </table>
+
+      {selectedUser && (
+        <form onSubmit={handleSubmit} className="mt-6 bg-white p-4 rounded-md shadow-md">
+          <input
+            type="text"
+            value={selectedUser.username}
+            onChange={(e) => setSelectedUser({ ...selectedUser, username: e.target.value })}
+            className="mb-2 w-full p-2 border rounded-md"
+          />
+          <input
+            type="email"
+            value={selectedUser.email}
+            onChange={(e) => setSelectedUser({ ...selectedUser, email: e.target.value })}
+            className="mb-2 w-full p-2 border rounded-md"
+          />
+          <input
+            type="password"
+            placeholder="New Password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="mb-2 w-full p-2 border rounded-md"
+          />
+          {selectedUser.role === 'driver' && (
+            <input
+              type="number"
+              value={selectedUser.points}
+              onChange={(e) => setSelectedUser({ ...selectedUser, points: e.target.value })}
+              className="mb-2 w-full p-2 border rounded-md"
+            />
+          )}
+          <button
+            type="submit"
+            className="mt-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+          >
+            Save Changes
+          </button>
+        </form>
       )}
     </div>
-);
+  );
 }
 
