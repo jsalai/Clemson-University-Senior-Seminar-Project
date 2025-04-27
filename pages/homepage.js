@@ -10,6 +10,7 @@ import {
   FaSync,
   FaCog,
   FaQuestionCircle,
+  FaInfoCircle
 } from 'react-icons/fa';
 
 // Resolve default or namespace for Next.js interop
@@ -70,7 +71,7 @@ export default function DriverDashboard() {
     router.push('/logout');
   };
 
-  // 🌈 Accent Color Helpers
+
   const getButtonColor = () => {
     switch (colorTheme) {
       case "red": return "bg-red-600 hover:bg-red-700";
@@ -119,6 +120,9 @@ export default function DriverDashboard() {
           </Link>
           <Link href="/contact" className="hover:text-gray-300">
             <FaQuestionCircle size={22} />
+          </Link>
+          <Link href="/about" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" title="About">
+            <FaInfoCircle size={22} />
           </Link>
         </div>
 
