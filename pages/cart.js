@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
+import { FaArrowLeft } from 'react-icons/fa';
 
 export default function CartPage() {
   const [cartItems, setCartItems] = useState([]);
@@ -12,6 +14,17 @@ export default function CartPage() {
   useEffect(() => {
     fetchCart();
     fetchPoints();
+  }, []);
+
+  // Apply theme on load
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   }, []);
 
   async function fetchCart() {
@@ -117,25 +130,42 @@ export default function CartPage() {
   if (error) return <p className="p-6 text-red-600">{error}</p>;
 
   return (
-    <div className="bg-gray-100 min-h-screen py-10 px-8">
-      <h1 className="text-3xl font-bold text-center text-gray-800 mb-8">Your Cart</h1>
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen py-10 px-8 transition">
+      
+      {/* Back to Home button */}
+      <div className="mb-6">
+        <Link
+          href="/homepage"
+          className="inline-flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+        >
+          <FaArrowLeft className="mr-2" /> Back to Home
+        </Link>
+      </div>
+
+      <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-white mb-8">
+        Your Cart
+      </h1>
 
       {flashMessage && (
-        <div className="bg-green-100 text-green-800 p-4 rounded-md mb-8 text-center max-w-xl mx-auto">
+        <div className="bg-green-100 dark:bg-green-700 text-green-800 dark:text-green-100 p-4 rounded-md mb-8 text-center max-w-xl mx-auto">
           {flashMessage}
         </div>
       )}
 
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg p-8">
+      <div className="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
         <div className="mb-6 text-center">
-          <p className="text-lg text-gray-700">Current Points: <span className="font-bold">{currentPoints}</span></p>
+          <p className="text-lg text-gray-700 dark:text-white">
+            Current Points: <span className="font-bold">{currentPoints}</span>
+          </p>
         </div>
 
         {cartItems.length === 0 ? (
-          <p className="text-center text-gray-500">Your cart is empty.</p>
+          <p className="text-center text-gray-500 dark:text-gray-400">
+            Your cart is empty.
+          </p>
         ) : (
           <>
-            <div className="divide-y">
+            <div className="divide-y dark:divide-gray-700">
               {cartItems.map((item) => (
                 <div key={item.product_id} className="py-4 flex justify-between items-center">
                   <div className="flex items-center gap-4">
@@ -143,8 +173,8 @@ export default function CartPage() {
                       <img src={item.image_url} alt={item.name} className="h-16 w-16 object-contain" />
                     )}
                     <div>
-                      <p className="font-semibold">{item.name}</p>
-                      <p className="text-sm text-gray-600">{item.price_in_points} pts each</p>
+                      <p className="font-semibold text-gray-700 dark:text-white">{item.name}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">{item.price_in_points} pts each</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
@@ -153,7 +183,7 @@ export default function CartPage() {
                       min="1"
                       value={item.quantity}
                       onChange={(e) => handleQuantityChange(item.product_id, parseInt(e.target.value))}
-                      className="border rounded w-16 text-center"
+                      className="border dark:border-gray-700 dark:bg-gray-800 dark:text-white rounded w-16 text-center"
                     />
                     <button
                       onClick={() => handleRemove(item.product_id)}
@@ -167,12 +197,12 @@ export default function CartPage() {
             </div>
 
             <div className="mt-8 text-center">
-              <p className="text-lg text-gray-700 mb-4">
+              <p className="text-lg text-gray-700 dark:text-white mb-4">
                 Points After Order: <span className="font-bold">{newPointsBalance >= 0 ? newPointsBalance : 0}</span>
               </p>
               <button
                 onClick={handleCheckout}
-                className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg text-lg"
+                className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg text-lg transition"
               >
                 Checkout
               </button>
@@ -183,4 +213,3 @@ export default function CartPage() {
     </div>
   );
 }
-

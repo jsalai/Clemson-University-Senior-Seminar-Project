@@ -24,6 +24,15 @@ export default function Profile() {
   };
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
     async function fetchUserData() {
       try {
         const response = await fetch("/api/user");
@@ -92,56 +101,69 @@ export default function Profile() {
   };
 
   return (
-    <div className="bg-gray-100 min-h-screen p-6 pt-24">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen p-6 pt-24 transition">
       {/* Navigation Bar */}
       <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between items-center fixed top-0 left-0 w-full shadow-lg z-50">
         <div className="flex space-x-6">
-          <Link href="/homepage" className="hover:text-gray-300" title="Home"><FaHome size={22} /></Link>
-          <Link href="/wishlist" className="hover:text-gray-300" title="Wishlist"><FaHeart size={22} /></Link>
-          <Link href="/cart" className="hover:text-gray-300" title="Cart"><FaShoppingCart size={22} /></Link>
-          <Link href="/settings" className="hover:text-gray-300" title="Settings"><FaCog size={22} /></Link>
-          <Link href="/contact" className="hover:text-gray-300" title="Contact"><FaQuestion size={22} /></Link>
+          <Link href="/homepage" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" title="Home">
+            <FaHome size={22} />
+          </Link>
+          <Link href="/wishlist" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" title="Wishlist">
+            <FaHeart size={22} />
+          </Link>
+          <Link href="/cart" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" title="Cart">
+            <FaShoppingCart size={22} />
+          </Link>
+          <Link href="/settings" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" title="Settings">
+            <FaCog size={22} />
+          </Link>
+          <Link href="/contact" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" title="Contact">
+            <FaQuestion size={22} />
+          </Link>
         </div>
-        <button onClick={handleLogout} className="hover:text-gray-300" title="Logout">
+        <button onClick={handleLogout} className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" title="Logout">
           <FaSignOutAlt size={22} />
         </button>
       </nav>
 
+      {/* Page Content */}
       <div className="flex flex-col items-center justify-center">
-        <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-          <h2 className="text-xl font-semibold mb-4">Account Information</h2>
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-96">
+          <h2 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">
+            Account Information
+          </h2>
 
-          {flashMessage && <p className="mb-4 text-green-500">{flashMessage}</p>}
-          {errorMessage && <p className="mb-4 text-red-500">{errorMessage}</p>}
+          {flashMessage && <p className="mb-4 text-green-600 dark:text-green-400">{flashMessage}</p>}
+          {errorMessage && <p className="mb-4 text-red-600 dark:text-red-400">{errorMessage}</p>}
 
           <form onSubmit={handleSubmit}>
-            <label className="block mb-4">
+            <label className="block mb-4 text-gray-700 dark:text-gray-300">
               Reset username:
               <input
                 type="text"
-                className="w-full p-2 border rounded-lg mt-1"
+                className="w-full p-2 border dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded-lg mt-1"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={currentUsername || "Loading..."}
               />
             </label>
 
-            <label className="block mb-4">
+            <label className="block mb-4 text-gray-700 dark:text-gray-300">
               Reset email:
               <input
                 type="email"
-                className="w-full p-2 border rounded-lg mt-1"
+                className="w-full p-2 border dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded-lg mt-1"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={currentEmail || "Loading..."}
               />
             </label>
 
-            <label className="block mb-4">
+            <label className="block mb-4 text-gray-700 dark:text-gray-300">
               Reset password:
               <input
                 type="password"
-                className="w-full p-2 border rounded-lg mt-1"
+                className="w-full p-2 border dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded-lg mt-1"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter new password"
@@ -150,7 +172,7 @@ export default function Profile() {
 
             <button
               type="submit"
-              className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 mb-2"
+              className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg mb-2 transition"
             >
               Save Changes
             </button>
@@ -158,7 +180,7 @@ export default function Profile() {
             <button
               type="button"
               onClick={() => window.history.back()}
-              className="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600"
+              className="w-full bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg transition"
             >
               Back
             </button>

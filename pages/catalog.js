@@ -13,6 +13,16 @@ export default function CatalogPage() {
   const router = useRouter();
 
   useEffect(() => {
+    // Load theme
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
     const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
     if (sess.sponsor_id) setSponsorId(sess.sponsor_id);
   }, []);
@@ -96,7 +106,6 @@ export default function CatalogPage() {
         return next;
       });
 
-      // If the item was wishlisted, remove from wishlist
       if (inWishlist.has(itemId)) {
         await fetch('/api/wishlist/remove', {
           method: 'POST',
@@ -118,20 +127,22 @@ export default function CatalogPage() {
   }
 
   if (error) return <p className="p-6 text-red-600">{error}</p>;
-  if (!sponsorId) return <p className="p-6 text-center">Loading…</p>;
+  if (!sponsorId) return <p className="p-6 text-center text-gray-600 dark:text-gray-400">Loading…</p>;
 
   return (
-    <div className="bg-gray-100 min-h-screen py-10 px-8 relative">
-      <h1 className="text-3xl font-bold text-center text-gray-800 mb-10">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen py-10 px-8 transition relative">
+      <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-white mb-10">
         Available Rewards
       </h1>
 
       {catalogItems.length === 0 ? (
-        <p className="italic text-gray-600 text-center">No products found.</p>
+        <p className="italic text-gray-600 dark:text-gray-400 text-center">
+          No products found.
+        </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
           {catalogItems.map((item) => (
-            <div key={item.product_id} className="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col p-6 hover:shadow-lg transition">
+            <div key={item.product_id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden flex flex-col p-6 hover:shadow-lg transition">
               {item.image_url && (
                 <img
                   src={item.image_url}
@@ -139,18 +150,26 @@ export default function CatalogPage() {
                   className="h-48 w-full object-contain mb-4"
                 />
               )}
-              <h2 className="text-lg font-semibold text-gray-700">{item.name}</h2>
+              <h2 className="text-lg font-semibold text-gray-700 dark:text-white">{item.name}</h2>
               <p className="mt-2 text-green-600 font-bold">{item.price_in_points} pts</p>
               <div className="mt-4 flex justify-center gap-6">
                 <button
                   onClick={() => toggleWishlist(item.product_id)}
-                  className={`text-2xl ${inWishlist.has(item.product_id) ? 'text-red-500' : 'text-gray-400'} hover:text-red-600`}
+                  className={`text-2xl ${
+                    inWishlist.has(item.product_id)
+                      ? 'text-red-500'
+                      : 'text-gray-400 dark:text-gray-500'
+                  } hover:text-red-600 transition`}
                 >
                   <FaHeart />
                 </button>
                 <button
                   onClick={() => addToCart(item.product_id)}
-                  className={`text-2xl ${inCart.has(item.product_id) ? 'text-green-600' : 'text-gray-400'} hover:text-green-700`}
+                  className={`text-2xl ${
+                    inCart.has(item.product_id)
+                      ? 'text-green-600'
+                      : 'text-gray-400 dark:text-gray-500'
+                  } hover:text-green-700 transition`}
                 >
                   <FaShoppingCart />
                 </button>
@@ -162,12 +181,12 @@ export default function CatalogPage() {
 
       {/* Floating Cart Preview */}
       {cartPreviewVisible && (
-        <div className="fixed bottom-6 right-6 bg-white shadow-lg rounded-xl p-4 w-64 flex flex-col items-center">
-          <h3 className="text-lg font-semibold mb-2">Cart Updated!</h3>
-          <p className="text-sm text-gray-600 mb-4">{inCart.size} items in cart</p>
+        <div className="fixed bottom-6 right-6 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-4 w-64 flex flex-col items-center transition">
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">Cart Updated!</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{inCart.size} items in cart</p>
           <button
             onClick={() => router.push('/cart')}
-            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
+            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition"
           >
             View Cart
           </button>
@@ -176,4 +195,3 @@ export default function CatalogPage() {
     </div>
   );
 }
-

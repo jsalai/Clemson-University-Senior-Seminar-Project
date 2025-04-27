@@ -1,6 +1,5 @@
-// pages/redeem.js
 import { useState, useEffect } from 'react';
-import Link    from 'next/link';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import {
   FaHome, FaHeart, FaShoppingCart,
@@ -8,23 +7,33 @@ import {
 } from 'react-icons/fa';
 
 export default function Redeem() {
-  const [showForm, setShowForm]           = useState(false);
-  const [miles, setMiles]                 = useState('');
-  const [minutes, setMinutes]             = useState('');
-  const [trips, setTrips]                 = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [miles, setMiles] = useState('');
+  const [minutes, setMinutes] = useState('');
+  const [trips, setTrips] = useState('');
   const [pointsRedeemed, setPointsRedeemed] = useState(null);
   const [submissionCount, setSubmissionCount] = useState(0);
-  const [userId, setUserId]               = useState(null);
+  const [userId, setUserId] = useState(null);
   const router = useRouter();
 
-  // load user_id from localStorage
+  // load user_id from localStorage and apply theme
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const raw = localStorage.getItem('userSession');
-    if (!raw) return;
-    let sess;
-    try { sess = JSON.parse(raw) } catch { return; }
-    if (sess.user_id) setUserId(sess.user_id);
+    if (typeof window !== 'undefined') {
+      const raw = localStorage.getItem('userSession');
+      if (raw) {
+        try {
+          const sess = JSON.parse(raw);
+          if (sess.user_id) setUserId(sess.user_id);
+        } catch {}
+      }
+
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
   }, []);
 
   const handleLogout = () => {
@@ -33,38 +42,37 @@ export default function Redeem() {
     router.push('/logout');
   };
 
-  const MILES_MULTIPLIER   = 2;
+  const MILES_MULTIPLIER = 2;
   const MINUTES_MULTIPLIER = 1;
-  const TRIPS_MULTIPLIER   = 5;
+  const TRIPS_MULTIPLIER = 5;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!userId) return;  // we know it’s loaded
+    if (!userId) return;
 
-    const mi = parseInt(miles)   || 0;
+    const mi = parseInt(miles) || 0;
     const mm = parseInt(minutes) || 0;
-    const tt = parseInt(trips)   || 0;
-    const total = mi*MILES_MULTIPLIER + mm*MINUTES_MULTIPLIER + tt*TRIPS_MULTIPLIER;
+    const tt = parseInt(trips) || 0;
+    const total = mi * MILES_MULTIPLIER + mm * MINUTES_MULTIPLIER + tt * TRIPS_MULTIPLIER;
 
     try {
       await fetch('/api/points/transaction', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id:         userId,
+          user_id: userId,
           sponsor_user_id: null,
-          changeAmount:    total,
-          reason:          `Driving report: ${mi}mi, ${mm}min, ${tt}trips`
+          changeAmount: total,
+          reason: `Driving report: ${mi}mi, ${mm}min, ${tt}trips`
         }),
       });
       setPointsRedeemed(total);
-      setSubmissionCount(c => c+1);
+      setSubmissionCount(c => c + 1);
       setMiles('');
       setMinutes('');
       setTrips('');
       setShowForm(false);
 
-      // bounce back to dashboard
       router.push('/homepage');
     } catch (err) {
       console.error(err);
@@ -73,22 +81,34 @@ export default function Redeem() {
   };
 
   return (
-    <div className="bg-gray-100 min-h-screen">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen transition">
+      {/* Navigation Bar */}
       <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between fixed top-0 w-full z-50">
         <div className="flex space-x-6">
-          <Link href="/homepage" className="hover:text-gray-300"><FaHome size={22} /></Link>
-          <Link href="/wishlist" className="hover:text-gray-300"><FaHeart size={22} /></Link>
-          <Link href="/cart"     className="hover:text-gray-300"><FaShoppingCart size={22} /></Link>
-          <Link href="/settings"className="hover:text-gray-300"><FaCog size={22} /></Link>
-          <Link href="/contact" className="hover:text-gray-300"><FaQuestion size={22} /></Link>
+          <Link href="/homepage" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+            <FaHome size={22} />
+          </Link>
+          <Link href="/wishlist" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+            <FaHeart size={22} />
+          </Link>
+          <Link href="/cart" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+            <FaShoppingCart size={22} />
+          </Link>
+          <Link href="/settings" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+            <FaCog size={22} />
+          </Link>
+          <Link href="/contact" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+            <FaQuestion size={22} />
+          </Link>
         </div>
-        <button onClick={handleLogout} className="hover:text-gray-300">
+        <button onClick={handleLogout} className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
           <FaSignOutAlt size={22} />
         </button>
       </nav>
 
+      {/* Page Content */}
       <div className="flex flex-col items-center min-h-screen pt-24 px-4">
-        <h1 className="text-2xl text-gray-700 mb-6 text-center">
+        <h1 className="text-2xl text-gray-700 dark:text-white mb-6 text-center">
           Submit a Driving Report to Redeem Points
         </h1>
 
@@ -97,46 +117,46 @@ export default function Redeem() {
             onClick={() => setShowForm(true)}
             className="px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition"
           >
-            {submissionCount === 0
-              ? 'New Driving Report'
-              : 'Submit Another Report'}
+            {submissionCount === 0 ? 'New Driving Report' : 'Submit Another Report'}
           </button>
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md mt-4"
+            className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-md mt-4"
           >
-            <h2 className="text-xl font-semibold mb-4">Enter Driving Data</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">
+              Enter Driving Data
+            </h2>
 
-            <label className="block mb-2">
+            <label className="block mb-2 text-gray-700 dark:text-gray-300">
               Miles:
               <input
                 type="number"
                 value={miles}
                 onChange={e => setMiles(e.target.value)}
-                className="w-full p-2 border rounded mt-1"
+                className="w-full p-2 border dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded mt-1"
                 required
               />
             </label>
 
-            <label className="block mb-2">
+            <label className="block mb-2 text-gray-700 dark:text-gray-300">
               Minutes:
               <input
                 type="number"
                 value={minutes}
                 onChange={e => setMinutes(e.target.value)}
-                className="w-full p-2 border rounded mt-1"
+                className="w-full p-2 border dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded mt-1"
                 required
               />
             </label>
 
-            <label className="block mb-4">
+            <label className="block mb-4 text-gray-700 dark:text-gray-300">
               Trips:
               <input
                 type="number"
                 value={trips}
                 onChange={e => setTrips(e.target.value)}
-                className="w-full p-2 border rounded mt-1"
+                className="w-full p-2 border dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded mt-1"
                 required
               />
             </label>
@@ -152,7 +172,7 @@ export default function Redeem() {
 
         {pointsRedeemed !== null && !showForm && (
           <div className="mt-6 text-center">
-            <div className="text-lg font-semibold text-green-700">
+            <div className="text-lg font-semibold text-green-700 dark:text-green-400">
               Points Redeemed: {pointsRedeemed}
             </div>
           </div>
@@ -161,4 +181,3 @@ export default function Redeem() {
     </div>
   );
 }
-

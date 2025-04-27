@@ -1,9 +1,7 @@
-// pages/homepage.js
-
 import { useState, useEffect } from 'react';
-import { useRouter }            from 'next/router';
-import LinkImport               from 'next/link';
-import ImageImport              from 'next/image';
+import { useRouter } from 'next/router';
+import LinkImport from 'next/link';
+import ImageImport from 'next/image';
 import {
   FaHome,
   FaHeart,
@@ -15,42 +13,50 @@ import {
 } from 'react-icons/fa';
 
 // Resolve default or namespace for Next.js interop
-const Link  = LinkImport.default  ?? LinkImport;
+const Link = LinkImport.default ?? LinkImport;
 const Image = ImageImport.default ?? ImageImport;
 
 export default function DriverDashboard() {
   const [pointsData, setPointsData] = useState([
-    { label: 'Available Points',         value: 0 },
+    { label: 'Available Points', value: 0 },
     { label: 'Points Earned This Month', value: 0 },
-    { label: 'Points Deducted',          value: 0 },
-    { label: 'Points Spent',             value: 0 },
-    { label: 'Total Points All Time',    value: 0 },
+    { label: 'Points Deducted', value: 0 },
+    { label: 'Points Spent', value: 0 },
+    { label: 'Total Points All Time', value: 0 },
   ]);
   const [userId, setUserId] = useState(null);
+  const [profilePicture, setProfilePicture] = useState(null);
   const router = useRouter();
 
-  // load user_id from localStorage
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
     const raw = localStorage.getItem('userSession');
-    if (!raw) return;
-    let sess;
-    try { sess = JSON.parse(raw); } catch { return; }
-    if (sess.user_id) setUserId(sess.user_id);
+    if (raw) {
+      try {
+        const sess = JSON.parse(raw);
+        if (sess.user_id) setUserId(sess.user_id);
+      } catch {}
+    }
+
+    const pic = localStorage.getItem('profilePicture');
+    if (pic) {
+      setProfilePicture(pic);
+    }
   }, []);
 
   // fetch points once we have userId
   useEffect(() => {
     if (!userId) return;
     (async () => {
-      const res  = await fetch(`/api/get-points?user_id=${userId}`);
+      const res = await fetch(`/api/get-points?user_id=${userId}`);
       const data = await res.json();
       setPointsData([
-        { label: 'Available Points',         value: data.availablePoints },
+        { label: 'Available Points', value: data.availablePoints },
         { label: 'Points Earned This Month', value: data.earnedThisMonth },
-        { label: 'Points Deducted',          value: data.pointsDeducted },
-        { label: 'Points Spent',             value: data.pointsSpent },
-        { label: 'Total Points All Time',    value: data.totalPoints },
+        { label: 'Points Deducted', value: data.pointsDeducted },
+        { label: 'Points Spent', value: data.pointsSpent },
+        { label: 'Total Points All Time', value: data.totalPoints },
       ]);
     })();
   }, [userId]);
@@ -62,18 +68,18 @@ export default function DriverDashboard() {
   };
 
   const navigationItems = [
-    { name: 'Redeem Points',   link: '/redeem',          image: '/images/redeemPoints.png' },
-    { name: 'Browse Catalog',  link: '/catalog',         image: '/images/browseCatalog.png' },
-    { name: 'Driving Goals',   link: '/goals',           image: '/images/myGoals.png' },
-    { name: 'My Orders',       link: '/orders',          image: '/images/myOrders.png' },
-    { name: 'My Sponsors',     link: '/driver/sponsors', image: '/images/mySponsors.png' },
-    { name: 'My Account',      link: '/profile',         image: '/images/myProfile.png' },
-    { name: 'Submit Feedback', link: '/feedback',        image: '/images/feedback.png' },
+    { name: 'Redeem Points', link: '/redeem', image: '/images/redeemPoints.png' },
+    { name: 'Browse Catalog', link: '/catalog', image: '/images/browseCatalog.png' },
+    { name: 'Driving Goals', link: '/goals', image: '/images/myGoals.png' },
+    { name: 'My Orders', link: '/orders', image: '/images/myOrders.png' },
+    { name: 'My Sponsors', link: '/driver/sponsors', image: '/images/mySponsors.png' },
+    { name: 'My Account', link: '/profile', image: '/images/myProfile.png' },
+    { name: 'Submit Feedback', link: '/feedback', image: '/images/feedback.png' },
   ];
 
   return (
-    <div className="bg-gray-100 min-h-screen">
-      <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between fixed top-0 w-full z-50">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen transition">
+      <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between fixed top-0 w-full z-50 items-center">
         <div className="flex space-x-6">
           <Link href="/homepage" className="hover:text-gray-300">
             <FaHome size={22} />
@@ -91,19 +97,30 @@ export default function DriverDashboard() {
             <FaQuestionCircle size={22} />
           </Link>
         </div>
-        <button onClick={handleLogout} className="hover:text-gray-300">
-          <FaSignOutAlt size={22} />
-        </button>
+
+        {/* Right side: profile picture + logout */}
+        <div className="flex items-center space-x-4">
+          {profilePicture && (
+            <img
+              src={profilePicture}
+              alt="Profile"
+              className="w-10 h-10 rounded-full object-cover border-2 border-white"
+            />
+          )}
+          <button onClick={handleLogout} className="hover:text-gray-300" title="Logout">
+            <FaSignOutAlt size={22} />
+          </button>
+        </div>
       </nav>
 
       <div className="pt-24 px-8 max-w-[1440px] mx-auto">
-        <h1 className="text-4xl font-bold text-gray-800 text-center mb-12">
+        <h1 className="text-4xl font-bold text-gray-800 dark:text-white text-center mb-12">
           Welcome to the Driver Dashboard!
         </h1>
 
-        <div className="bg-white rounded-xl shadow-lg p-10 mb-16">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-10 mb-16">
           <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl font-semibold text-gray-700">Your Points</h2>
+            <h2 className="text-2xl font-semibold text-gray-700 dark:text-white">Your Points</h2>
             <div className="flex items-center space-x-6">
               <button
                 onClick={() => userId && router.replace(router.asPath)}
@@ -142,7 +159,7 @@ export default function DriverDashboard() {
                 <Link
                   key={idx}
                   href={href}
-                  className="min-w-[160px] bg-white hover:bg-gray-50 p-6 rounded-xl border shadow-md flex flex-col items-center transition-all"
+                  className="min-w-[160px] bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 p-6 rounded-xl border shadow-md flex flex-col items-center transition-all"
                 >
                   <Image
                     src={item.image}
@@ -151,7 +168,7 @@ export default function DriverDashboard() {
                     height={60}
                     className="mb-3"
                   />
-                  <p className="text-md font-medium text-gray-700">{item.name}</p>
+                  <p className="text-md font-medium text-gray-700 dark:text-gray-300">{item.name}</p>
                 </Link>
               );
             })}
@@ -161,4 +178,3 @@ export default function DriverDashboard() {
     </div>
   );
 }
-

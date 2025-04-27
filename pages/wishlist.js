@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { FaShoppingCart, FaTrash } from 'react-icons/fa';
+import Link from 'next/link';
+import { FaShoppingCart, FaTrash, FaArrowLeft } from 'react-icons/fa';
 
 export default function WishlistPage() {
   const [wishlistItems, setWishlistItems] = useState([]);
@@ -9,6 +10,17 @@ export default function WishlistPage() {
 
   useEffect(() => {
     fetchWishlist();
+  }, []);
+
+  // Apply theme on load
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   }, []);
 
   async function fetchWishlist() {
@@ -36,7 +48,6 @@ export default function WishlistPage() {
         body: JSON.stringify({ user_id: sess.user_id, product_id: productId }),
       });
 
-      // Remove from wishlist after adding to cart
       await removeFromWishlist(productId, false);
 
       router.push('/cart');
@@ -67,15 +78,30 @@ export default function WishlistPage() {
   if (error) return <p className="p-6 text-red-600">{error}</p>;
 
   return (
-    <div className="bg-gray-100 min-h-screen py-10 px-8">
-      <h1 className="text-3xl font-bold text-center text-gray-800 mb-8">My Wishlist</h1>
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen py-10 px-8 transition">
+      
+      {/* Back to Home button */}
+      <div className="mb-6">
+        <Link
+          href="/homepage"
+          className="inline-flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+        >
+          <FaArrowLeft className="mr-2" /> Back to Home
+        </Link>
+      </div>
+
+      <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-white mb-8">
+        My Wishlist
+      </h1>
 
       {wishlistItems.length === 0 ? (
-        <p className="text-center text-gray-500">Your wishlist is empty.</p>
+        <p className="text-center text-gray-500 dark:text-gray-400">
+          Your wishlist is empty.
+        </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
           {wishlistItems.map((item) => (
-            <div key={item.product_id} className="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col p-6 hover:shadow-lg transition">
+            <div key={item.product_id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden flex flex-col p-6 hover:shadow-lg transition">
               {item.image_url && (
                 <img
                   src={item.image_url}
@@ -83,20 +109,26 @@ export default function WishlistPage() {
                   className="h-48 w-full object-contain mb-4"
                 />
               )}
-              <h2 className="text-lg font-semibold text-gray-700">{item.name}</h2>
-              <p className="mt-2 text-green-600 font-bold">{item.price_in_points} pts</p>
+              <h2 className="text-lg font-semibold text-gray-700 dark:text-white">
+                {item.name}
+              </h2>
+              <p className="mt-2 text-green-600 font-bold">
+                {item.price_in_points} pts
+              </p>
               <div className="mt-4 flex flex-col gap-3 items-center">
                 <button
                   onClick={() => addToCart(item.product_id)}
-                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center"
+                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center transition"
                 >
-                  <FaShoppingCart /> Add to Cart
+                  <FaShoppingCart />
+                  Add to Cart
                 </button>
                 <button
                   onClick={() => removeFromWishlist(item.product_id)}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center"
+                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center transition"
                 >
-                  <FaTrash /> Remove
+                  <FaTrash />
+                  Remove
                 </button>
               </div>
             </div>
@@ -106,4 +138,3 @@ export default function WishlistPage() {
     </div>
   );
 }
-
