@@ -1,3 +1,4 @@
+// pages/adminDash.js
 import { useState } from "react";
 import Link from "next/link";
 import SponsorDriverList from "../components/SponsorDriverList";
@@ -11,6 +12,7 @@ import {
   FaUserEdit,
   FaIdBadge,
   FaClipboardList,
+  FaBoxOpen,
 } from "react-icons/fa";
 
 export default function AdminDashboard() {
@@ -107,6 +109,20 @@ export default function AdminDashboard() {
             </h2>
             <p className="text-gray-800 text-sm">
               Review all pending, accepted, or rejected applications.
+            </p>
+          </Link>
+
+          {/* Catalog Management */}
+          <Link
+            href="/admin/catalog"
+            className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg text-center"
+          >
+            <FaBoxOpen className="text-2xl mb-2 text-gray-800" />
+            <h2 className="text-xl font-bold text-gray-800 mb-1">
+              Catalog Management
+            </h2>
+            <p className="text-gray-800 text-sm">
+              View and edit each sponsor’s catalog of rewards.
             </p>
           </Link>
         </div>

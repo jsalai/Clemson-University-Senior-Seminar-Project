@@ -1,20 +1,30 @@
 // pages/homepage.js
+
 import { useState, useEffect } from 'react';
-import { useRouter }  from 'next/router';
-import Link           from 'next/link';
-import Image          from 'next/image';
+import { useRouter }            from 'next/router';
+import LinkImport               from 'next/link';
+import ImageImport              from 'next/image';
 import {
-  FaHome, FaHeart, FaShoppingCart,
-  FaSignOutAlt, FaSync, FaCog, FaQuestion
+  FaHome,
+  FaHeart,
+  FaShoppingCart,
+  FaSignOutAlt,
+  FaSync,
+  FaCog,
+  FaQuestionCircle,
 } from 'react-icons/fa';
+
+// Resolve default or namespace for Next.js interop
+const Link  = LinkImport.default  ?? LinkImport;
+const Image = ImageImport.default ?? ImageImport;
 
 export default function DriverDashboard() {
   const [pointsData, setPointsData] = useState([
-    { label: 'Available Points',           value: 0 },
-    { label: 'Points Earned This Month',   value: 0 },
-    { label: 'Points Deducted',            value: 0 },
-    { label: 'Points Spent',               value: 0 },
-    { label: 'Total Points All Time',      value: 0 },
+    { label: 'Available Points',         value: 0 },
+    { label: 'Points Earned This Month', value: 0 },
+    { label: 'Points Deducted',          value: 0 },
+    { label: 'Points Spent',             value: 0 },
+    { label: 'Total Points All Time',    value: 0 },
   ]);
   const [userId, setUserId] = useState(null);
   const router = useRouter();
@@ -25,7 +35,7 @@ export default function DriverDashboard() {
     const raw = localStorage.getItem('userSession');
     if (!raw) return;
     let sess;
-    try { sess = JSON.parse(raw) } catch { return; }
+    try { sess = JSON.parse(raw); } catch { return; }
     if (sess.user_id) setUserId(sess.user_id);
   }, []);
 
@@ -52,9 +62,9 @@ export default function DriverDashboard() {
   };
 
   const navigationItems = [
-    { name: 'Redeem Points', link: '/redeem',            image: '/images/redeemPoints.png' },
-    { name: 'Browse Catalog', link: '/catalog',          image: '/images/browseCatalog.png' },
-    { name: 'Driving Goals',  link: '/goals',            image: '/images/myGoals.png' },
+    { name: 'Redeem Points',   link: '/redeem',          image: '/images/redeemPoints.png' },
+    { name: 'Browse Catalog',  link: '/catalog',         image: '/images/browseCatalog.png' },
+    { name: 'Driving Goals',   link: '/goals',           image: '/images/myGoals.png' },
     { name: 'My Orders',       link: '/orders',          image: '/images/myOrders.png' },
     { name: 'My Sponsors',     link: '/driver/sponsors', image: '/images/mySponsors.png' },
     { name: 'My Account',      link: '/profile',         image: '/images/myProfile.png' },
@@ -65,11 +75,21 @@ export default function DriverDashboard() {
     <div className="bg-gray-100 min-h-screen">
       <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between fixed top-0 w-full z-50">
         <div className="flex space-x-6">
-          <Link href="/homepage" className="hover:text-gray-300"><FaHome size={22} /></Link>
-          <Link href="/wishlist" className="hover:text-gray-300"><FaHeart size={22} /></Link>
-          <Link href="/cart"     className="hover:text-gray-300"><FaShoppingCart size={22} /></Link>
-          <Link href="/settings"className="hover:text-gray-300"><FaCog size={22} /></Link>
-          <Link href="/contact" className="hover:text-gray-300"><FaQuestion size={22} /></Link>
+          <Link href="/homepage" className="hover:text-gray-300">
+            <FaHome size={22} />
+          </Link>
+          <Link href="/wishlist" className="hover:text-gray-300">
+            <FaHeart size={22} />
+          </Link>
+          <Link href="/cart" className="hover:text-gray-300">
+            <FaShoppingCart size={22} />
+          </Link>
+          <Link href="/settings" className="hover:text-gray-300">
+            <FaCog size={22} />
+          </Link>
+          <Link href="/contact" className="hover:text-gray-300">
+            <FaQuestionCircle size={22} />
+          </Link>
         </div>
         <button onClick={handleLogout} className="hover:text-gray-300">
           <FaSignOutAlt size={22} />
@@ -85,8 +105,10 @@ export default function DriverDashboard() {
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-2xl font-semibold text-gray-700">Your Points</h2>
             <div className="flex items-center space-x-6">
-              <button onClick={() => userId && router.replace(router.asPath)}
-                      className="text-blue-600 flex items-center hover:text-blue-800">
+              <button
+                onClick={() => userId && router.replace(router.asPath)}
+                className="text-blue-600 flex items-center hover:text-blue-800"
+              >
                 <FaSync className="mr-2" /> Refresh
               </button>
               <Link href="/pointsHistory" className="text-blue-500 hover:underline">
@@ -97,8 +119,10 @@ export default function DriverDashboard() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
             {pointsData.map((item, idx) => (
-              <div key={idx}
-                   className="bg-blue-500 text-white p-6 rounded-lg text-center shadow-md hover:shadow-xl transition-all">
+              <div
+                key={idx}
+                className="bg-blue-500 text-white p-6 rounded-lg text-center shadow-md hover:shadow-xl transition-all"
+              >
                 <p className="text-4xl font-extrabold">{item.value}</p>
                 <p className="mt-2 text-sm font-medium">{item.label}</p>
               </div>
@@ -108,13 +132,29 @@ export default function DriverDashboard() {
 
         <div className="w-full overflow-x-auto mb-20">
           <div className="flex space-x-6 min-w-[850px] px-2">
-            {navigationItems.map((item, idx) => (
-              <Link key={idx} href={item.link}
-                    className="min-w-[160px] bg-white hover:bg-gray-50 p-6 rounded-xl border shadow-md flex flex-col items-center transition-all">
-                <Image src={item.image} alt={item.name} width={60} height={60} className="mb-3" />
-                <p className="text-md font-medium text-gray-700">{item.name}</p>
-              </Link>
-            ))}
+            {navigationItems.map((item, idx) => {
+              const href =
+                item.link === '/catalog' && userId
+                  ? { pathname: '/catalog', query: { userId } }
+                  : item.link;
+
+              return (
+                <Link
+                  key={idx}
+                  href={href}
+                  className="min-w-[160px] bg-white hover:bg-gray-50 p-6 rounded-xl border shadow-md flex flex-col items-center transition-all"
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    width={60}
+                    height={60}
+                    className="mb-3"
+                  />
+                  <p className="text-md font-medium text-gray-700">{item.name}</p>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </div>

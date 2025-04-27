@@ -1,20 +1,18 @@
 // pages/driver/sponsors.js
 import { useState, useEffect } from "react";
-import { useRouter }            from "next/router";
-import Link                     from "next/link";
+import { useRouter } from "next/router";
+import Link from "next/link";
 
 export default function DriverSponsors() {
   const router = useRouter();
   const [sponsors, setSponsors] = useState([]);
-  const [error, setError]       = useState("");
-  const [loading, setLoading]   = useState(true);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  // helper to scan both storages for session data
   function findRawSession() {
     for (let store of [localStorage, sessionStorage]) {
       for (let i = 0; i < store.length; i++) {
         const key = store.key(i);
-        // look for any key with "session" or "user" in its name
         if (/session|user/i.test(key)) {
           const raw = store.getItem(key);
           if (raw) return raw;
@@ -25,21 +23,17 @@ export default function DriverSponsors() {
   }
 
   useEffect(() => {
-    // 1. grab whatever RAW string we can find
     let raw = null;
     try {
       raw = findRawSession();
     } catch {
       raw = null;
     }
-
-    // 2. if nothing at all, redirect
     if (!raw) {
       router.replace("/login");
       return;
     }
 
-    // 3. parse it
     let sess;
     try {
       sess = JSON.parse(raw);
@@ -48,7 +42,6 @@ export default function DriverSponsors() {
       return;
     }
 
-    // 4. pick out any plausible user ID
     const userId =
       sess.user_id ||
       sess.id ||
@@ -61,8 +54,7 @@ export default function DriverSponsors() {
       return;
     }
 
-    // 5. fetch with that ID
-    fetch(`/api/driver-sponsors?user_id=${userId}`, {
+    fetch(`/api/driver-sponsors?userId=${encodeURIComponent(userId)}`, {
       credentials: "include",
     })
       .then((res) => {
@@ -81,19 +73,15 @@ export default function DriverSponsors() {
   }, [router]);
 
   if (loading) return <p className="p-6 text-center">Loading…</p>;
-  if (error)   return <p className="p-6 text-red-600">{error}</p>;
+  if (error) return <p className="p-6 text-red-600">{error}</p>;
 
   return (
     <div className="bg-gray-100 min-h-screen p-8">
       <h1 className="text-2xl font-bold mb-6">My Approved Sponsors</h1>
-
       {sponsors.length ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
           {sponsors.map((s) => (
-            <div
-              key={s.sponsor_id}
-              className="bg-white rounded-xl shadow-md p-6"
-            >
+            <div key={s.sponsor_id} className="bg-white rounded-xl shadow-md p-6">
               <h2 className="text-xl font-semibold mb-2">{s.name}</h2>
               <p>Email: {s.contact_email}</p>
               <p>Phone: {s.contact_phone}</p>
@@ -105,7 +93,6 @@ export default function DriverSponsors() {
           You don’t have any approved sponsors yet.
         </p>
       )}
-
       <div className="text-center">
         <Link
           href="/driver/apply"

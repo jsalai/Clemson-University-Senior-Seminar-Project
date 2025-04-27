@@ -1,40 +1,43 @@
 // pages/api/driver-sponsors.js
-import db from '../../lib/db';
+import mysql from 'mysql2/promise';
+import { parseCookies } from 'nookies';
 
 export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', ['GET']);
-    return res.status(405).end(`Method ${req.method} Not Allowed`);
+  const cookies = parseCookies({ req });
+  const userId = cookies.userId;
+  if (!userId) {
+    return res.status(400).json({ error: 'Missing userId cookie' });
   }
 
-  const raw = req.query.sponsor_id;
-  if (!raw) {
-    return res.status(400).json({ error: 'Missing sponsor_id' });
-  }
-  const sponsorId = parseInt(raw, 10);
-  if (Number.isNaN(sponsorId)) {
-    return res.status(400).json({ error: 'Invalid sponsor_id' });
-  }
-
+  let connection;
   try {
-    const [rows] = await db.execute(
-      `SELECT 
-         u.user_id,
-         u.username,
-         IFNULL(pb.current_points, 0) AS current_points
-       FROM \`User\` AS u
-       LEFT JOIN Points_Balance AS pb
-         ON u.user_id = pb.user_id
-       WHERE u.role = 'driver'
-         AND u.sponsor_id = ?
-       ORDER BY u.username`,
-      [sponsorId]
+    connection = await mysql.createConnection({
+      host:     process.env.DB_HOST,
+      user:     process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
+      port:     3306,
+    });
+
+    const [rows] = await connection.execute(
+      `SELECT sp.sponsor_id,
+              sp.name,
+              sp.contact_email,
+              sp.contact_phone
+       FROM Driver_Application da
+       JOIN Sponsor sp ON da.sponsor_id = sp.sponsor_id
+       WHERE da.user_id = ?
+         AND da.status = 'accepted'
+       ORDER BY sp.name`,
+      [userId]
     );
 
-    return res.status(200).json(rows);
-  } catch (err) {
-    console.error('API /api/driver-sponsors error:', err);
-    return res.status(500).json({ error: 'Database error' });
+    res.status(200).json(rows);
+  } catch (error) {
+    console.error('DB error:', error);
+    res.status(500).json({ error: 'Database query failed' });
+  } finally {
+    if (connection) await connection.end();
   }
 }
 

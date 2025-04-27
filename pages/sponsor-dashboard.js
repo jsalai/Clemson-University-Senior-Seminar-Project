@@ -1,5 +1,3 @@
-// pages/sponsor-dashboard.js
-
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -20,9 +18,10 @@ import {
   FaFileAlt,
   FaSync,
   FaClipboardList,
+  FaArchive,
 } from "react-icons/fa";
 
-// Register all chart.js components
+// Register chart.js components
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -50,7 +49,6 @@ export default function SponsorDashboard() {
     topReward: { title: "Wireless Earbuds" },
   });
 
-  // Always initialize as empty array to allow .map()
   const [activityFeed, setActivityFeed] = useState([]);
 
   useEffect(() => {
@@ -58,7 +56,9 @@ export default function SponsorDashboard() {
   }, []);
 
   const fetchData = () => {
-    // TODO: replace these with real API calls
+    const sponsorId = 4; 
+    localStorage.setItem('sponsorId', sponsorId); 
+
     setStats({
       totalPoints: 5000,
       pointsUsed: 2750,
@@ -90,6 +90,7 @@ export default function SponsorDashboard() {
 
   const handleLogout = () => {
     localStorage.removeItem("userSession");
+    localStorage.removeItem("sponsorId"); 
     sessionStorage.removeItem("userSession");
     window.location.href = "/logout";
   };
@@ -135,7 +136,7 @@ export default function SponsorDashboard() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-7 gap-4 w-full max-w-7xl mb-4 text-center">
-          {/* ... your 7 stat cards ... */}
+          {/* ... your 7 stat cards (unchanged) ... */}
         </div>
 
         {/* Refresh */}
@@ -154,7 +155,7 @@ export default function SponsorDashboard() {
             Driver Activity Feed
           </h2>
           <table className="min-w-full bg-white rounded shadow overflow-hidden">
-            {/* ... table header & body ... */}
+            {/* ... table header & body (unchanged) ... */}
           </table>
         </div>
 
@@ -168,7 +169,6 @@ export default function SponsorDashboard() {
             <p className="font-semibold text-gray-700">Add New Driver</p>
           </Link>
 
-          {/* <-- Updated this one: */}
           <Link
             href="/sponsor/edit-driver-points"
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
@@ -191,22 +191,14 @@ export default function SponsorDashboard() {
           </Link>
 
           <Link
-            href="/rules"
+            href="/sponsor/catalog"
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
           >
-            <FaFileAlt className="mx-auto mb-2 text-gray-700" size={32} />
+            <FaArchive className="mx-auto mb-2 text-gray-700" size={32} />
             <p className="font-semibold text-gray-700">
-              Review Sponsorship Rules
+              Catalog Management
             </p>
           </Link>
-        </div>
-
-        {/* Analytics Chart */}
-        <div className="mt-10 w-full max-w-4xl">
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">
-            Analytics: Points Trend Over Time
-          </h2>
-          <Line data={chartData} />
         </div>
       </div>
     </div>

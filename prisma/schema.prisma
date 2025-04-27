@@ -1,26 +1,20 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "mysql"
-  url      = env("mysql://jgrhm:4910@t12rdb.ch6icyow6g1m.us-east-1.rds.amazonaws.com")
+  url      = env("DATABASE_URL")
 }
 
 model Trucker {
-  id         Int    @id @default(autoincrement())  // Primary Key
+  id         Int      @id @default(autoincrement())
   name       String
   password   String
-  points     Int    @default(0)
+  points     Int      @default(0)
   company    String
 
-  sponsorId  Int?   // Foreign Key to Sponsor
+  sponsorId  Int?
   sponsor    Sponsor? @relation(fields: [sponsorId], references: [id])
 
   cart       Reward[] @relation("TruckerCart")
@@ -31,22 +25,25 @@ model Trucker {
 }
 
 model Sponsor {
-  id         Int    @id @default(autoincrement())  // Primary Key
+  id         Int               @id @default(autoincrement())
   name       String
   password   String
   truckers   Trucker[]
 
   rewards    Reward[]
 
+  /// New relation: all the item-IDs this sponsor has added
+  catalog    SponsorCatalog[]
+
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
 
 model Reward {
-  id         Int    @id @default(autoincrement())  // Primary Key
+  id         Int      @id @default(autoincrement())
   name       String
   price      Int
-  sponsorId  Int?   // Foreign Key to Sponsor
+  sponsorId  Int?
   sponsor    Sponsor? @relation(fields: [sponsorId], references: [id])
 
   truckers   Trucker[] @relation("TruckerCart")
@@ -56,12 +53,23 @@ model Reward {
 }
 
 model DrivingReport {
-  id         Int    @id @default(autoincrement())  // Primary Key
+  id         Int      @id @default(autoincrement())
   miles      Int
   minutes    Int
   trips      Int
   truckerId  Int
-  trucker    Trucker @relation(fields: [truckerId], references: [id])
+  trucker    Trucker  @relation(fields: [truckerId], references: [id])
 
   createdAt  DateTime @default(now())
 }
+
+/// New pivot table for the sponsor’s catalog of eBay item-IDs
+model SponsorCatalog {
+  id         Int     @id @default(autoincrement())
+  sponsor    Sponsor @relation(fields: [sponsorId], references: [id])
+  sponsorId  Int
+  itemId     String
+
+  @@unique([sponsorId, itemId])
+}
+
