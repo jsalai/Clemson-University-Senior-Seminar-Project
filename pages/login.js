@@ -1,9 +1,9 @@
-// pages/login.js
 import { useState } from "react";
 import { useRouter } from "next/router";
+import { setCookie, destroyCookie } from "nookies";
 
 export default function Login() {
-  const [message, setMessage]       = useState(null);
+  const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState("");
   const router = useRouter();
 
@@ -14,7 +14,7 @@ export default function Login() {
     const password = e.target.password.value;
 
     try {
-      const res  = await fetch("/api/login", {
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
@@ -22,18 +22,27 @@ export default function Login() {
       const data = await res.json();
 
       if (res.ok && data.user) {
-        // Persist user_id, role AND sponsor_id
+        destroyCookie(null, "userId");
+        destroyCookie(null, "session");
+        destroyCookie(null, "user");
+
         localStorage.setItem(
           "userSession",
           JSON.stringify({
-            user_id:    data.user.user_id,
-            role:       data.user.role,
-            sponsor_id: data.user.sponsor_id,   // ← NEW
+            user_id: data.user.user_id,
+            role: data.user.role,
+            sponsor_id: data.user.sponsor_id,
           })
         );
 
+        setCookie(null, "userId", data.user.user_id, {
+          path: "/",
+          maxAge: 60 * 60 * 24,
+        });
+
         setMessage("Login successful! Redirecting…");
         setMessageType("success");
+
         setTimeout(() => {
           if (data.user.role === "admin") {
             router.push("/adminDash");
@@ -83,7 +92,6 @@ export default function Login() {
             required
             className="w-full mt-2 p-3 border border-gray-300 rounded-lg"
           />
-
           <label className="block text-lg font-medium text-gray-700 mt-3">
             Password:
           </label>
@@ -93,7 +101,6 @@ export default function Login() {
             required
             className="w-full mt-2 p-3 border border-gray-300 rounded-lg"
           />
-
           <button
             type="submit"
             className="w-full mt-4 px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700"
@@ -101,14 +108,12 @@ export default function Login() {
             Login
           </button>
         </form>
-
         <button
           onClick={() => router.push("/signup")}
           className="w-full mt-4 px-6 py-3 bg-green-500 text-white text-lg font-semibold rounded-lg hover:bg-green-700"
         >
           Sign Up
         </button>
-
         <button
           onClick={() => router.push("/")}
           className="w-full mt-4 px-6 py-3 bg-gray-500 text-white text-lg font-semibold rounded-lg hover:bg-gray-700"
@@ -119,5 +124,4 @@ export default function Login() {
     </div>
   );
 }
-
 

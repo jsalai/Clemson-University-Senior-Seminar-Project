@@ -9,19 +9,17 @@ import {
   LineElement,
   Title,
   Tooltip,
-  Legend,
+  Legend
 } from "chart.js";
 import {
   FaHome,
   FaSignOutAlt,
   FaUsers,
   FaFileAlt,
-  FaSync,
   FaClipboardList,
-  FaArchive,
+  FaArchive
 } from "react-icons/fa";
 
-// Register chart.js components
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -32,85 +30,17 @@ ChartJS.register(
   Legend
 );
 
-// Dynamically import Line chart (no SSR)
 const Line = dynamic(
   () => import("react-chartjs-2").then((mod) => mod.Line),
   { ssr: false }
 );
 
 export default function SponsorDashboard() {
-  const [stats, setStats] = useState({
-    totalPoints: 5000,
-    pointsUsed: 2750,
-    totalDrivers: 42,
-    topDriver: "Driver One",
-    goodPractices: 15,
-    badPractices: 3,
-    topReward: { title: "Wireless Earbuds" },
-  });
-
-  const [activityFeed, setActivityFeed] = useState([]);
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = () => {
-    const sponsorId = 4; 
-    localStorage.setItem('sponsorId', sponsorId); 
-
-    setStats({
-      totalPoints: 5000,
-      pointsUsed: 2750,
-      totalDrivers: 42,
-      topDriver: "Driver One",
-      goodPractices: 15,
-      badPractices: 3,
-      topReward: { title: "Wireless Earbuds" },
-    });
-    setActivityFeed([
-      {
-        id: 1,
-        name: "Driver One",
-        action: "Completed Delivery",
-        points: 20,
-        type: "+",
-        time: "2025-04-01 10:00 AM",
-      },
-      {
-        id: 2,
-        name: "Driver Two",
-        action: "Late Delivery",
-        points: 10,
-        type: "-",
-        time: "2025-04-01 09:00 AM",
-      },
-    ]);
-  };
-
   const handleLogout = () => {
     localStorage.removeItem("userSession");
-    localStorage.removeItem("sponsorId"); 
+    localStorage.removeItem("sponsorId");
     sessionStorage.removeItem("userSession");
     window.location.href = "/logout";
-  };
-
-  const chartData = {
-    labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-    datasets: [
-      {
-        label: "Points Added",
-        data: [200, 300, 400, 250],
-        borderColor: "green",
-        fill: false,
-      },
-      {
-        label: "Points Deducted",
-        data: [50, 100, 75, 60],
-        borderColor: "red",
-        fill: false,
-      },
-    ],
   };
 
   return (
@@ -130,36 +60,10 @@ export default function SponsorDashboard() {
       </nav>
 
       <div className="pt-20 px-4 flex flex-col items-center">
-        <h1 className="text-2xl text-gray-700 mb-8">
+        <h1 className="text-2xl text-gray-700 mb-12">
           Welcome to the Sponsor Dashboard!
         </h1>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-7 gap-4 w-full max-w-7xl mb-4 text-center">
-          {/* ... your 7 stat cards (unchanged) ... */}
-        </div>
-
-        {/* Refresh */}
-        <div className="w-full max-w-7xl text-right mb-6">
-          <button
-            onClick={fetchData}
-            className="flex items-center gap-1 text-gray-700 hover:text-gray-900"
-          >
-            <FaSync /> Refresh
-          </button>
-        </div>
-
-        {/* Activity Feed */}
-        <div className="w-full max-w-6xl mb-10">
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">
-            Driver Activity Feed
-          </h2>
-          <table className="min-w-full bg-white rounded shadow overflow-hidden">
-            {/* ... table header & body (unchanged) ... */}
-          </table>
-        </div>
-
-        {/* Action Tiles */}
         <div className="grid grid-cols-4 gap-6 w-full max-w-6xl">
           <Link
             href="/add-driver"
@@ -174,19 +78,14 @@ export default function SponsorDashboard() {
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
           >
             <FaFileAlt className="mx-auto mb-2 text-gray-700" size={32} />
-            <p className="font-semibold text-gray-700">
-              Edit A Driver’s Points
-            </p>
+            <p className="font-semibold text-gray-700">Edit A Driver’s Points</p>
           </Link>
 
           <Link
             href="/sponsor/applications"
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
           >
-            <FaClipboardList
-              className="mx-auto mb-2 text-gray-700"
-              size={32}
-            />
+            <FaClipboardList className="mx-auto mb-2 text-gray-700" size={32} />
             <p className="font-semibold text-gray-700">View Applications</p>
           </Link>
 
@@ -195,9 +94,7 @@ export default function SponsorDashboard() {
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
           >
             <FaArchive className="mx-auto mb-2 text-gray-700" size={32} />
-            <p className="font-semibold text-gray-700">
-              Catalog Management
-            </p>
+            <p className="font-semibold text-gray-700">Catalog Management</p>
           </Link>
         </div>
       </div>
