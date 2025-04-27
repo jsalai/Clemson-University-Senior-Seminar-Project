@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import { FaHeart, FaShoppingCart } from 'react-icons/fa';
+import Link from 'next/link';
 
 export default function CatalogPage() {
   const [sponsorId, setSponsorId] = useState(null);
@@ -7,14 +9,14 @@ export default function CatalogPage() {
   const [inWishlist, setInWishlist] = useState(new Set());
   const [inCart, setInCart] = useState(new Set());
   const [error, setError] = useState(null);
+  const [cartPreviewVisible, setCartPreviewVisible] = useState(false);
+  const router = useRouter();
 
-  // Grab sponsorId from logged-in driver session
   useEffect(() => {
     const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
     if (sess.sponsor_id) setSponsorId(sess.sponsor_id);
   }, []);
 
-  // Fetch sponsor’s catalog
   useEffect(() => {
     if (!sponsorId) return;
     fetch(`/api/sponsors/catalog?sponsorId=${sponsorId}`)
@@ -31,23 +33,95 @@ export default function CatalogPage() {
       });
   }, [sponsorId]);
 
-  function toggleWishlist(itemId) {
-    setInWishlist((s) => {
-      const next = new Set(s);
-      next.has(itemId) ? next.delete(itemId) : next.add(itemId);
-      return next;
-    });
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
+      if (!sess.user_id) return;
+
+      try {
+        const res = await fetch(`/api/wishlist/view?user_id=${sess.user_id}`);
+        const data = await res.json();
+        const wishlistIds = new Set(data.map(item => item.product_id));
+        setInWishlist(wishlistIds);
+      } catch (err) {
+        console.error('Failed to load wishlist:', err);
+      }
+    };
+
+    fetchWishlist();
+  }, []);
+
+  async function toggleWishlist(itemId) {
+    const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
+    if (!sess.user_id) return;
+
+    const isInWishlist = inWishlist.has(itemId);
+    const url = isInWishlist ? '/api/wishlist/remove' : '/api/wishlist/add';
+
+    try {
+      await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: sess.user_id, product_id: itemId }),
+      });
+
+      setInWishlist((prev) => {
+        const next = new Set(prev);
+        if (isInWishlist) {
+          next.delete(itemId);
+        } else {
+          next.add(itemId);
+        }
+        return next;
+      });
+    } catch (err) {
+      console.error('Wishlist toggle failed:', err);
+    }
   }
 
-  function addToCart(itemId) {
-    setInCart((s) => new Set(s).add(itemId));
+  async function addToCart(itemId) {
+    const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
+    if (!sess.user_id) return;
+
+    try {
+      await fetch('/api/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: sess.user_id, product_id: itemId }),
+      });
+
+      setInCart((s) => {
+        const next = new Set(s);
+        next.add(itemId);
+        return next;
+      });
+
+      // If the item was wishlisted, remove from wishlist
+      if (inWishlist.has(itemId)) {
+        await fetch('/api/wishlist/remove', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: sess.user_id, product_id: itemId }),
+        });
+
+        setInWishlist((prev) => {
+          const next = new Set(prev);
+          next.delete(itemId);
+          return next;
+        });
+      }
+
+      setCartPreviewVisible(true);
+    } catch (err) {
+      console.error('Could not add to cart:', err);
+    }
   }
 
   if (error) return <p className="p-6 text-red-600">{error}</p>;
   if (!sponsorId) return <p className="p-6 text-center">Loading…</p>;
 
   return (
-    <div className="bg-gray-100 min-h-screen py-10 px-8">
+    <div className="bg-gray-100 min-h-screen py-10 px-8 relative">
       <h1 className="text-3xl font-bold text-center text-gray-800 mb-10">
         Available Rewards
       </h1>
@@ -83,6 +157,20 @@ export default function CatalogPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Floating Cart Preview */}
+      {cartPreviewVisible && (
+        <div className="fixed bottom-6 right-6 bg-white shadow-lg rounded-xl p-4 w-64 flex flex-col items-center">
+          <h3 className="text-lg font-semibold mb-2">Cart Updated!</h3>
+          <p className="text-sm text-gray-600 mb-4">{inCart.size} items in cart</p>
+          <button
+            onClick={() => router.push('/cart')}
+            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
+          >
+            View Cart
+          </button>
         </div>
       )}
     </div>

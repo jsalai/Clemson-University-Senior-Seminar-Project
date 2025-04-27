@@ -1,66 +1,108 @@
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import { FaShoppingCart, FaTrash } from 'react-icons/fa';
 
-export default function Wishlist() {
-  const [wishlist, setWishlist] = useState([]);
-  const [cart, setCart] = useState([]);
+export default function WishlistPage() {
+  const [wishlistItems, setWishlistItems] = useState([]);
+  const [error, setError] = useState(null);
+  const router = useRouter();
 
   useEffect(() => {
-    const storedWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-    const storedCart = JSON.parse(localStorage.getItem("cart")) || [];
-    setWishlist(storedWishlist);
-    setCart(storedCart);
+    fetchWishlist();
   }, []);
 
-  const addToCart = (item) => {
-    const updatedCart = [...cart, item];
-    setCart(updatedCart);
-    localStorage.setItem("cart", JSON.stringify(updatedCart));
-    removeFromWishlist(item.id);
-  };
+  async function fetchWishlist() {
+    const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
+    if (!sess.user_id) return;
 
-  const removeFromWishlist = (id) => {
-    const updatedWishlist = wishlist.filter((item) => item.id !== id);
-    setWishlist(updatedWishlist);
-    localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
-  };
+    try {
+      const res = await fetch(`/api/wishlist/view?user_id=${sess.user_id}`);
+      const data = await res.json();
+      setWishlistItems(data);
+    } catch (err) {
+      console.error('Failed to load wishlist:', err);
+      setError('Failed to load wishlist.');
+    }
+  }
+
+  async function addToCart(productId) {
+    const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
+    if (!sess.user_id) return;
+
+    try {
+      await fetch('/api/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: sess.user_id, product_id: productId }),
+      });
+
+      // Remove from wishlist after adding to cart
+      await removeFromWishlist(productId, false);
+
+      router.push('/cart');
+    } catch (err) {
+      console.error('Failed to add to cart:', err);
+    }
+  }
+
+  async function removeFromWishlist(productId, refresh = true) {
+    const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
+    if (!sess.user_id) return;
+
+    try {
+      await fetch('/api/wishlist/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: sess.user_id, product_id: productId }),
+      });
+
+      if (refresh) {
+        setWishlistItems((prev) => prev.filter(item => item.product_id !== productId));
+      }
+    } catch (err) {
+      console.error('Failed to remove from wishlist:', err);
+    }
+  }
+
+  if (error) return <p className="p-6 text-red-600">{error}</p>;
 
   return (
-    <div className="bg-gray-100 min-h-screen p-8">
-      <h1 className="text-3xl font-bold text-center mb-6">My Wishlist</h1>
-      {wishlist.length === 0 ? (
-        <p className="text-center text-gray-600">Your wishlist is empty.</p>
+    <div className="bg-gray-100 min-h-screen py-10 px-8">
+      <h1 className="text-3xl font-bold text-center text-gray-800 mb-8">My Wishlist</h1>
+
+      {wishlistItems.length === 0 ? (
+        <p className="text-center text-gray-500">Your wishlist is empty.</p>
       ) : (
-        <div className="grid grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {wishlist.map((item) => (
-            <div key={item.id} className="bg-white p-4 rounded-lg shadow-md">
-              <Image src={item.image} alt={item.title} width={250} height={150} className="rounded" />
-              <h2 className="text-lg font-semibold mt-2">{item.title}</h2>
-              <p className="text-gray-700">{`${item.price}`}</p>
-              <div className="flex justify-between mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
+          {wishlistItems.map((item) => (
+            <div key={item.product_id} className="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col p-6 hover:shadow-lg transition">
+              {item.image_url && (
+                <img
+                  src={item.image_url}
+                  alt={item.name}
+                  className="h-48 w-full object-contain mb-4"
+                />
+              )}
+              <h2 className="text-lg font-semibold text-gray-700">{item.name}</h2>
+              <p className="mt-2 text-green-600 font-bold">{item.price_in_points} pts</p>
+              <div className="mt-4 flex flex-col gap-3 items-center">
                 <button
-                  onClick={() => addToCart(item)}
-                  className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+                  onClick={() => addToCart(item.product_id)}
+                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center"
                 >
-                  Add to Cart
+                  <FaShoppingCart /> Add to Cart
                 </button>
                 <button
-                  onClick={() => removeFromWishlist(item.id)}
-                  className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+                  onClick={() => removeFromWishlist(item.product_id)}
+                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center"
                 >
-                  Remove
+                  <FaTrash /> Remove
                 </button>
               </div>
             </div>
           ))}
         </div>
       )}
-      <div className="text-center mt-6">
-        <Link href="/catalog" className="text-blue-500 hover:underline text-lg">
-          Back to Catalog
-        </Link>
-      </div>
     </div>
   );
 }
