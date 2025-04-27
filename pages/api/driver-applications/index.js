@@ -1,49 +1,66 @@
-// pages/api/driver-applications/index.js
-
-import db from '../../../lib/db';    // ← default import, not { db }
+import db from '../../../lib/db';
 
 export default async function handler(req, res) {
   const sponsorParam = req.query.sponsor_id;
-  let sql = `
-    SELECT 
-      da.id,
-      u.username       AS driver_name,
-      s.name           AS sponsor_name,
-      JSON_OBJECT(
-        'username', u.username,
-        'email',    u.email
-      )                 AS info,
-      da.reason,
-      da.status,
-      da.created_at    AS applied_at
-    FROM Driver_Application AS da
-    JOIN \`User\`         AS u ON da.user_id = u.user_id
-    LEFT JOIN Sponsor    AS s ON da.sponsor_id = s.sponsor_id
-  `;
+  const sponsorId = sponsorParam ? parseInt(sponsorParam, 10) : null;
   const params = [];
+  let where = '';
 
-  // only filter when sponsor_id is provided
-  if (sponsorParam) {
-    sql += ' WHERE da.sponsor_id = ?';
-    params.push(parseInt(sponsorParam, 10));
+  if (sponsorId) {
+    where = 'WHERE da.sponsor_id = ?';
+    params.push(sponsorId);
   }
 
-  sql += ' ORDER BY da.created_at DESC';
-
   try {
-    const [rows] = await db.execute(sql, params);
-    const apps = rows.map((r) => ({
-      id:           r.id,
-      driver_name:  r.driver_name,
-      sponsor_name: r.sponsor_name,
-      info:         typeof r.info === 'string' ? JSON.parse(r.info) : r.info,
-      reason:       r.reason,
-      status:       r.status,
-      applied_at:   r.applied_at,
-    }));
-    return res.status(200).json(apps);
+    const [apps] = await db.execute(
+      `
+      SELECT
+        da.id             AS id,
+        u.username        AS driver_name,
+        s.name            AS sponsor_name,
+        da.name           AS name,
+        da.reason         AS reason,
+        da.status         AS status,
+        da.created_at     AS applied_at
+      FROM Driver_Application AS da
+      JOIN \`User\`         AS u ON da.user_id    = u.user_id
+      LEFT JOIN Sponsor    AS s  ON da.sponsor_id = s.sponsor_id
+      ${where}
+      ORDER BY da.created_at DESC
+      `,
+      params
+    );
+
+    let orphan = [];
+    if (sponsorId) {
+      const [rows] = await db.execute(
+        `
+        SELECT
+          u.user_id         AS id,
+          u.username        AS driver_name,
+          s.name            AS sponsor_name,
+          u.username        AS name,
+          'Created by sponsor' AS reason,
+          'Pending'         AS status,
+          u.created_at      AS applied_at
+        FROM \`User\`           AS u
+        JOIN Sponsor           AS s ON u.sponsor_id = s.sponsor_id
+        LEFT JOIN Driver_Application AS da
+          ON da.user_id    = u.user_id
+          AND da.sponsor_id = ?
+        WHERE u.role = 'driver'
+          AND u.sponsor_id = ?
+          AND da.id IS NULL
+        ORDER BY u.created_at DESC
+        `,
+        [sponsorId, sponsorId]
+      );
+      orphan = rows;
+    }
+
+    return res.status(200).json([...apps, ...orphan]);
   } catch (err) {
-    console.error('DB error in /api/driver-applications:', err);
+    console.error(err);
     return res.status(500).json({ error: 'Database error' });
   }
 }

@@ -1,17 +1,33 @@
-<<<<<<< HEAD
 import React from "react";
+import Link from "next/link";
 
 const About = () => {
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gradient-to-b from-blue-400 to-blue-600">
-      <div className="bg-white p-8 rounded-lg shadow-lg text-center max-w-lg">
-        <h1 className="text-4xl font-bold mb-4 text-gray-900">About TruckBucks</h1>
-        <div className="text-lg text-gray-800 space-y-2">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6">
+      <div className="bg-white p-8 rounded-lg shadow-md text-center max-w-2xl w-full">
+        <h1 className="text-4xl font-bold mb-6 text-gray-800">About TruckBucks</h1>
+
+        <div className="text-lg text-gray-700 space-y-2 mb-8">
           <p><strong>Team#:</strong> 12</p>
-          <p><strong>Version:</strong> 1</p>
+          <p><strong>Version:</strong> 12</p>
           <p><strong>Released:</strong> February 26, 2025</p>
           <p><strong>Product:</strong> TruckBucks</p>
-          <p><strong>About:</strong> Good Driver Incentive Program</p>
+          <p><strong>Program:</strong> Good Driver Incentive Program</p>
+        </div>
+
+        <div className="prose prose-sm text-gray-600 text-center mb-10">
+          <p>TruckBucks rewards safe and reliable truck drivers through a simple points system. Drivers earn points for good behavior, safe driving, and meeting company goals.</p>
+          <p>Points can be redeemed for bonuses, gift cards, and recognition. Sponsors can track driver performance, manage rewards, and engage with drivers easily through the platform.</p>
+          <p>TruckBucks is secure, easy to use, and designed to support the trucking community.</p>
+        </div>
+
+        <div className="flex justify-center">
+          <Link
+            href="/login"
+            className="px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-md hover:bg-blue-600 transition"
+          >
+            Back to Login
+          </Link>
         </div>
       </div>
     </div>
@@ -20,34 +36,3 @@ const About = () => {
 
 export default About;
 
-=======
-import Link from 'next/link';
-
-export default function About() {
-  return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6">
-      <h1 className="text-5xl font-bold text-blue-600 mb-6">About TruckBucks</h1>
-      
-      <p className="text-lg text-gray-700 text-center max-w-2xl mb-4">
-        Truckbucks is a platform designed to connect truckers and sponsors 
-        efficiently.
-      </p>
-
-      <p className="text-lg text-gray-700 text-center max-w-2xl mb-4">
-         With Truckbucks, truckers can find reliable sponsorship opportunities, while 
-        sponsors can efficiently allocate funds to support the trucking community. The 
-        platform provides seamless authentication, secure transactions, and user-friendly 
-        navigation to enhance the experience for all users.
-      </p>
-
-
-      <Link
-        href="/"
-        className="w-64 px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition flex items-center justify-center text-center"
-      >
-        Back to Home
-      </Link>
-    </div>
-  );
-}
->>>>>>> c4e19ea9e0650664b786323c52ab89197dc001eb

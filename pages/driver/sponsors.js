@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import { setCookie, parseCookies } from "nookies";
 
 export default function DriverSponsors() {
   const router = useRouter();
@@ -54,7 +55,17 @@ export default function DriverSponsors() {
       return;
     }
 
-    fetch(`/api/driver-sponsors?userId=${encodeURIComponent(userId)}`, {
+    // Check if the userId cookie is missing, and set it
+    const cookies = parseCookies();
+    if (!cookies.userId) {
+      setCookie(null, "userId", userId.toString(), {
+        maxAge: 30 * 24 * 60 * 60, // 30 days
+        path: "/",
+      });
+    }
+
+    // Now fetch without any query params, using cookies
+    fetch(`/api/driver-sponsors`, {
       credentials: "include",
     })
       .then((res) => {
