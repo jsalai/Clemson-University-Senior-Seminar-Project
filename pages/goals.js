@@ -1,20 +1,24 @@
 import { useState, useEffect } from "react"; 
 import { useRouter } from "next/router";
 import Link from "next/link";
-import Image from "next/image";
 import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaSync, FaCog, FaQuestion } from "react-icons/fa";
 
 export default function DrivingGoals() {
   const router = useRouter();
+  const [colorTheme, setColorTheme] = useState('blue');
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const savedTheme = localStorage.getItem("theme") || "light";
+      const savedColor = localStorage.getItem("colorTheme") || "blue";
+
       if (savedTheme === "dark") {
         document.documentElement.classList.add("dark");
       } else {
         document.documentElement.classList.remove("dark");
       }
+
+      setColorTheme(savedColor);
     }
   }, []);
 
@@ -39,6 +43,16 @@ export default function DrivingGoals() {
     { rule: "Tailgating other vehicles", points: "-12" },
     { rule: "Illegal lane changes", points: "-8" }
   ];
+
+  const getLinkColor = () => {
+    switch (colorTheme) {
+      case 'red': return 'text-red-500 hover:text-red-600';
+      case 'orange': return 'text-orange-500 hover:text-orange-600';
+      case 'purple': return 'text-purple-500 hover:text-purple-600';
+      case 'green': return 'text-green-500 hover:text-green-600';
+      default: return 'text-blue-500 hover:text-blue-600';
+    }
+  };
 
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen p-8 pt-24 transition">
@@ -97,7 +111,7 @@ export default function DrivingGoals() {
 
       {/* Back to Dashboard */}
       <div className="text-center mt-6">
-        <Link href="/homepage" className="text-blue-500 hover:underline text-lg">
+        <Link href="/homepage" className={`${getLinkColor()} text-lg transition`}>
           Back to Dashboard
         </Link>
       </div>

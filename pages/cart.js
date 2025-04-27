@@ -9,23 +9,36 @@ export default function CartPage() {
   const [newPointsBalance, setNewPointsBalance] = useState(0);
   const [flashMessage, setFlashMessage] = useState('');
   const [error, setError] = useState(null);
+  const [colorTheme, setColorTheme] = useState('blue');
   const router = useRouter();
 
   useEffect(() => {
     fetchCart();
     fetchPoints();
-  }, []);
 
-  // Apply theme on load
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    if (savedTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      const savedColorTheme = localStorage.getItem('colorTheme') || 'blue';
+
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+
+      setColorTheme(savedColorTheme);
     }
   }, []);
+
+  const getButtonColor = () => {
+    switch (colorTheme) {
+      case 'red': return 'bg-red-600 hover:bg-red-700';
+      case 'orange': return 'bg-orange-500 hover:bg-orange-600';
+      case 'purple': return 'bg-purple-600 hover:bg-purple-700';
+      case 'green': return 'bg-green-600 hover:bg-green-700';
+      default: return 'bg-blue-500 hover:bg-blue-600';
+    }
+  };
 
   async function fetchCart() {
     const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
@@ -131,12 +144,12 @@ export default function CartPage() {
 
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen py-10 px-8 transition">
-      
+
       {/* Back to Home button */}
       <div className="mb-6">
         <Link
           href="/homepage"
-          className="inline-flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+          className={`inline-flex items-center px-4 py-2 ${getButtonColor()} text-white rounded-lg transition`}
         >
           <FaArrowLeft className="mr-2" /> Back to Home
         </Link>

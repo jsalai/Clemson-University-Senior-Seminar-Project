@@ -14,9 +14,9 @@ export default function Redeem() {
   const [pointsRedeemed, setPointsRedeemed] = useState(null);
   const [submissionCount, setSubmissionCount] = useState(0);
   const [userId, setUserId] = useState(null);
+  const [colorTheme, setColorTheme] = useState('blue');
   const router = useRouter();
 
-  // load user_id from localStorage and apply theme
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const raw = localStorage.getItem('userSession');
@@ -28,13 +28,37 @@ export default function Redeem() {
       }
 
       const savedTheme = localStorage.getItem('theme') || 'light';
+      const savedColorTheme = localStorage.getItem('colorTheme') || 'blue';
+
       if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
       }
+
+      setColorTheme(savedColorTheme);
     }
   }, []);
+
+  const getButtonColor = () => {
+    switch (colorTheme) {
+      case 'red': return 'bg-red-600 hover:bg-red-700';
+      case 'orange': return 'bg-orange-500 hover:bg-orange-600';
+      case 'purple': return 'bg-purple-600 hover:bg-purple-700';
+      case 'green': return 'bg-green-600 hover:bg-green-700';
+      default: return 'bg-blue-500 hover:bg-blue-600';
+    }
+  };
+
+  const getHoverColor = () => {
+    switch (colorTheme) {
+      case 'red': return 'hover:text-red-400';
+      case 'orange': return 'hover:text-orange-400';
+      case 'purple': return 'hover:text-purple-400';
+      case 'green': return 'hover:text-green-400';
+      default: return 'hover:text-blue-400';
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('userSession');
@@ -85,23 +109,23 @@ export default function Redeem() {
       {/* Navigation Bar */}
       <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between fixed top-0 w-full z-50">
         <div className="flex space-x-6">
-          <Link href="/homepage" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+          <Link href="/homepage" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`}>
             <FaHome size={22} />
           </Link>
-          <Link href="/wishlist" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+          <Link href="/wishlist" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`}>
             <FaHeart size={22} />
           </Link>
-          <Link href="/cart" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+          <Link href="/cart" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`}>
             <FaShoppingCart size={22} />
           </Link>
-          <Link href="/settings" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+          <Link href="/settings" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`}>
             <FaCog size={22} />
           </Link>
-          <Link href="/contact" className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+          <Link href="/contact" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`}>
             <FaQuestion size={22} />
           </Link>
         </div>
-        <button onClick={handleLogout} className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition">
+        <button onClick={handleLogout} className={`text-gray-200 dark:text-white ${getHoverColor()} transition`}>
           <FaSignOutAlt size={22} />
         </button>
       </nav>
@@ -115,7 +139,7 @@ export default function Redeem() {
         {!showForm ? (
           <button
             onClick={() => setShowForm(true)}
-            className="px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition"
+            className={`px-6 py-3 ${getButtonColor()} text-white text-lg font-semibold rounded-lg transition`}
           >
             {submissionCount === 0 ? 'New Driving Report' : 'Submit Another Report'}
           </button>
@@ -163,7 +187,7 @@ export default function Redeem() {
 
             <button
               type="submit"
-              className="w-full px-4 py-2 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-700 transition"
+              className="w-full px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition"
             >
               Submit Report
             </button>

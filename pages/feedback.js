@@ -12,17 +12,42 @@ export default function Feedback() {
   const [comment, setComment] = useState("");
   const [question1, setQuestion1] = useState("");
   const [question2, setQuestion2] = useState("");
+  const [colorTheme, setColorTheme] = useState('blue');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme') || 'light';
+      const savedColorTheme = localStorage.getItem('colorTheme') || 'blue';
+
       if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
       }
+
+      setColorTheme(savedColorTheme);
     }
   }, []);
+
+  const getButtonColor = () => {
+    switch (colorTheme) {
+      case 'red': return 'bg-red-600 hover:bg-red-700';
+      case 'orange': return 'bg-orange-500 hover:bg-orange-600';
+      case 'purple': return 'bg-purple-600 hover:bg-purple-700';
+      case 'green': return 'bg-green-600 hover:bg-green-700';
+      default: return 'bg-blue-500 hover:bg-blue-600';
+    }
+  };
+
+  const getHoverColor = () => {
+    switch (colorTheme) {
+      case 'red': return 'hover:text-red-400';
+      case 'orange': return 'hover:text-orange-400';
+      case 'purple': return 'hover:text-purple-400';
+      case 'green': return 'hover:text-green-400';
+      default: return 'hover:text-blue-400';
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("userSession");
@@ -65,23 +90,23 @@ export default function Feedback() {
       {/* Navigation Bar */}
       <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between items-center fixed top-0 left-0 w-full shadow-lg z-50">
         <div className="flex space-x-6">
-          <Link href="/homepage" className="text-gray-200 hover:text-blue-400 dark:text-white dark:hover:text-blue-300 transition" title="Home">
+          <Link href="/homepage" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Home">
             <FaHome size={22} />
           </Link>
-          <Link href="/wishlist" className="text-gray-200 hover:text-blue-400 dark:text-white dark:hover:text-blue-300 transition" title="Wishlist">
+          <Link href="/wishlist" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Wishlist">
             <FaHeart size={22} />
           </Link>
-          <Link href="/cart" className="text-gray-200 hover:text-blue-400 dark:text-white dark:hover:text-blue-300 transition" title="Cart">
+          <Link href="/cart" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Cart">
             <FaShoppingCart size={22} />
           </Link>
-          <Link href="/settings" className="text-gray-200 hover:text-blue-400 dark:text-white dark:hover:text-blue-300 transition" title="Settings">
+          <Link href="/settings" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Settings">
             <FaCog size={22} />
           </Link>
-          <Link href="/contact" className="text-gray-200 hover:text-blue-400 dark:text-white dark:hover:text-blue-300 transition" title="Contact">
+          <Link href="/contact" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Contact">
             <FaQuestion size={22} />
           </Link>
         </div>
-        <button onClick={handleLogout} className="text-gray-200 hover:text-blue-400 dark:text-white dark:hover:text-blue-300 transition" title="Logout">
+        <button onClick={handleLogout} className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Logout">
           <FaSignOutAlt size={22} />
         </button>
       </nav>
@@ -186,7 +211,7 @@ export default function Feedback() {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded transition"
+              className={`${getButtonColor()} text-white font-semibold py-2 px-4 rounded transition`}
             >
               Submit Feedback
             </button>

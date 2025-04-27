@@ -3,6 +3,7 @@ import Link from "next/link";
 
 export default function SettingsPage() {
   const [theme, setTheme] = useState("light");
+  const [colorTheme, setColorTheme] = useState("blue");
   const [notifications, setNotifications] = useState(true);
   const [language, setLanguage] = useState("en");
   const [showTips, setShowTips] = useState(true);
@@ -15,6 +16,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     setTheme(localStorage.getItem("theme") || "light");
+    setColorTheme(localStorage.getItem("colorTheme") || "blue");
     setNotifications(localStorage.getItem("notifications") === "true");
     setLanguage(localStorage.getItem("language") || "en");
     setShowTips(localStorage.getItem("showTips") === "true");
@@ -36,6 +38,7 @@ export default function SettingsPage() {
 
   const handleSave = () => {
     localStorage.setItem("theme", theme);
+    localStorage.setItem("colorTheme", colorTheme);
     localStorage.setItem("notifications", notifications);
     localStorage.setItem("language", language);
     localStorage.setItem("showTips", showTips);
@@ -52,6 +55,7 @@ export default function SettingsPage() {
   const handleReset = () => {
     localStorage.clear();
     setTheme("light");
+    setColorTheme("blue");
     setNotifications(true);
     setLanguage("en");
     setShowTips(true);
@@ -84,6 +88,27 @@ export default function SettingsPage() {
     }
   };
 
+  
+  const getButtonColor = () => {
+    switch (colorTheme) {
+      case "red": return "bg-red-600 hover:bg-red-700";
+      case "orange": return "bg-orange-500 hover:bg-orange-600";
+      case "purple": return "bg-purple-600 hover:bg-purple-700";
+      case "green": return "bg-green-600 hover:bg-green-700";
+      default: return "bg-blue-600 hover:bg-blue-700";
+    }
+  };
+
+  const getTextColor = () => {
+    switch (colorTheme) {
+      case "red": return "text-red-500 hover:text-red-600";
+      case "orange": return "text-orange-500 hover:text-orange-600";
+      case "purple": return "text-purple-500 hover:text-purple-600";
+      case "green": return "text-green-500 hover:text-green-600";
+      default: return "text-blue-500 hover:text-blue-600";
+    }
+  };
+
   return (
     <div className="pt-24 px-8 min-h-screen bg-gray-100 dark:bg-gray-900 transition">
       <h1 className="text-3xl font-bold text-black dark:text-white mb-6">Settings</h1>
@@ -100,21 +125,24 @@ export default function SettingsPage() {
             onChange={(e) => setTheme(e.target.value)}
             className="w-full border dark:border-gray-700 bg-white dark:bg-gray-700 text-gray-700 dark:text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 appearance-none"
           >
-            <option value="light" className="text-black">Light</option>
-            <option value="dark" className="text-black">Dark</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
           </select>
         </div>
 
-        {/* Language */}
+        {/* Accent Color */}
         <div className="mb-6">
-          <label className="block text-sm font-medium text-black dark:text-white mb-1">Language</label>
+          <label className="block text-sm font-medium text-black dark:text-white mb-1">Accent Color</label>
           <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
+            value={colorTheme}
+            onChange={(e) => setColorTheme(e.target.value)}
             className="w-full border dark:border-gray-700 bg-white dark:bg-gray-700 text-gray-700 dark:text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 appearance-none"
           >
-            <option value="en" className="text-black">English</option>
-            <option value="es" className="text-black">Español</option>
+            <option value="blue">Blue (Default)</option>
+            <option value="red">Red</option>
+            <option value="orange">Orange</option>
+            <option value="purple">Purple</option>
+            <option value="green">Green</option>
           </select>
         </div>
 
@@ -181,7 +209,7 @@ export default function SettingsPage() {
         </div>
 
         <div className="flex space-x-4 mt-6">
-          <button onClick={handleSave} className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">Save Settings</button>
+          <button onClick={handleSave} className={`${getButtonColor()} text-white px-6 py-2 rounded-lg transition`}>Save Settings</button>
           <button onClick={handleReset} className="bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition">Reset All</button>
           <button onClick={() => setShowDeleteModal(true)} className="ml-auto bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition">Delete Account</button>
         </div>
@@ -214,7 +242,7 @@ export default function SettingsPage() {
       <div className="flex justify-center mt-8">
         <Link
           href="/homepage"
-          className="w-64 px-6 py-3 bg-blue-500 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition text-center"
+          className={`w-64 px-6 py-3 ${getButtonColor()} text-white text-lg font-semibold rounded-lg transition text-center`}
         >
           Back to Home
         </Link>

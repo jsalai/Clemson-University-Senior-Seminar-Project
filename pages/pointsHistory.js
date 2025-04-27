@@ -5,19 +5,22 @@ export default function PointsHistory() {
   const [pointsChanges, setPointsChanges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState(null);
+  const [colorTheme, setColorTheme] = useState('blue');
 
   useEffect(() => {
-    // Apply dark mode on load
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme') || 'light';
+      const savedColor = localStorage.getItem('colorTheme') || 'blue';
+
       if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
       }
+
+      setColorTheme(savedColor);
     }
 
-    // Fetch session and points history
     const session = JSON.parse(localStorage.getItem('userSession') || 'null');
     if (!session?.user_id) {
       setLoading(false);
@@ -31,6 +34,16 @@ export default function PointsHistory() {
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, []);
+
+  const getLinkColor = () => {
+    switch (colorTheme) {
+      case 'red': return 'text-red-500 hover:text-red-600';
+      case 'orange': return 'text-orange-500 hover:text-orange-600';
+      case 'purple': return 'text-purple-500 hover:text-purple-600';
+      case 'green': return 'text-green-500 hover:text-green-600';
+      default: return 'text-blue-500 hover:text-blue-600';
+    }
+  };
 
   if (loading) {
     return (
@@ -89,8 +102,9 @@ export default function PointsHistory() {
         </table>
       </div>
 
+      {/* Back Button */}
       <div className="text-center mt-6">
-        <Link href="/homepage" className="text-blue-500 hover:underline text-lg">
+        <Link href="/homepage" className={`${getLinkColor()} text-lg transition`}>
           Back to Dashboard
         </Link>
       </div>

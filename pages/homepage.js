@@ -26,6 +26,7 @@ export default function DriverDashboard() {
   ]);
   const [userId, setUserId] = useState(null);
   const [profilePicture, setProfilePicture] = useState(null);
+  const [colorTheme, setColorTheme] = useState("blue");
   const router = useRouter();
 
   useEffect(() => {
@@ -43,9 +44,11 @@ export default function DriverDashboard() {
     if (pic) {
       setProfilePicture(pic);
     }
+
+    const savedColorTheme = localStorage.getItem("colorTheme") || "blue";
+    setColorTheme(savedColorTheme);
   }, []);
 
-  // fetch points once we have userId
   useEffect(() => {
     if (!userId) return;
     (async () => {
@@ -65,6 +68,27 @@ export default function DriverDashboard() {
     localStorage.removeItem('userSession');
     sessionStorage.removeItem('userSession');
     router.push('/logout');
+  };
+
+  // 🌈 Accent Color Helpers
+  const getButtonColor = () => {
+    switch (colorTheme) {
+      case "red": return "bg-red-600 hover:bg-red-700";
+      case "orange": return "bg-orange-500 hover:bg-orange-600";
+      case "purple": return "bg-purple-600 hover:bg-purple-700";
+      case "green": return "bg-green-600 hover:bg-green-700";
+      default: return "bg-blue-600 hover:bg-blue-700";
+    }
+  };
+
+  const getTextColor = () => {
+    switch (colorTheme) {
+      case "red": return "text-red-500 hover:text-red-600";
+      case "orange": return "text-orange-500 hover:text-orange-600";
+      case "purple": return "text-purple-500 hover:text-purple-600";
+      case "green": return "text-green-500 hover:text-green-600";
+      default: return "text-blue-500 hover:text-blue-600";
+    }
   };
 
   const navigationItems = [
@@ -124,11 +148,11 @@ export default function DriverDashboard() {
             <div className="flex items-center space-x-6">
               <button
                 onClick={() => userId && router.replace(router.asPath)}
-                className="text-blue-600 flex items-center hover:text-blue-800"
+                className={`${getTextColor()} flex items-center`}
               >
                 <FaSync className="mr-2" /> Refresh
               </button>
-              <Link href="/pointsHistory" className="text-blue-500 hover:underline">
+              <Link href="/pointsHistory" className={`${getTextColor()} hover:underline`}>
                 See More
               </Link>
             </div>
@@ -138,7 +162,7 @@ export default function DriverDashboard() {
             {pointsData.map((item, idx) => (
               <div
                 key={idx}
-                className="bg-blue-500 text-white p-6 rounded-lg text-center shadow-md hover:shadow-xl transition-all"
+                className={`${getButtonColor()} text-white p-6 rounded-lg text-center shadow-md hover:shadow-xl transition-all`}
               >
                 <p className="text-4xl font-extrabold">{item.value}</p>
                 <p className="mt-2 text-sm font-medium">{item.label}</p>

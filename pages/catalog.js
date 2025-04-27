@@ -10,22 +10,36 @@ export default function CatalogPage() {
   const [inCart, setInCart] = useState(new Set());
   const [error, setError] = useState(null);
   const [cartPreviewVisible, setCartPreviewVisible] = useState(false);
+  const [colorTheme, setColorTheme] = useState('blue');
   const router = useRouter();
 
   useEffect(() => {
-    // Load theme
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme') || 'light';
+      const savedColorTheme = localStorage.getItem('colorTheme') || 'blue';
+
       if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
       }
+
+      setColorTheme(savedColorTheme);
     }
 
     const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
     if (sess.sponsor_id) setSponsorId(sess.sponsor_id);
   }, []);
+
+  const getButtonColor = () => {
+    switch (colorTheme) {
+      case 'red': return 'bg-red-600 hover:bg-red-700';
+      case 'orange': return 'bg-orange-500 hover:bg-orange-600';
+      case 'purple': return 'bg-purple-600 hover:bg-purple-700';
+      case 'green': return 'bg-green-600 hover:bg-green-700';
+      default: return 'bg-blue-500 hover:bg-blue-600';
+    }
+  };
 
   useEffect(() => {
     if (!sponsorId) return;
@@ -186,7 +200,7 @@ export default function CatalogPage() {
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{inCart.size} items in cart</p>
           <button
             onClick={() => router.push('/cart')}
-            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition"
+            className={`${getButtonColor()} text-white px-4 py-2 rounded-lg text-sm font-medium transition`}
           >
             View Cart
           </button>
