@@ -1,44 +1,92 @@
-import Link from "next/link";
+// pages/pointsHistory.js
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 export default function PointsHistory() {
-  const pointsChanges = [
-    { date: "2024-07-01", behavior: "Completed a safe driving challenge", change: "+", amount: "+20", total: 820 },
-    { date: "2024-07-03", behavior: "Ran a red light", change: "-", amount: "-15", total: 805 },
-    { date: "2024-07-05", behavior: "Used turn signals properly", change: "+", amount: "+5", total: 810 },
-    { date: "2024-07-07", behavior: "Tailgating another vehicle", change: "-", amount: "-10", total: 800 },
-    { date: "2024-07-10", behavior: "Followed speed limits all week", change: "+", amount: "+30", total: 830 }
-  ];
+  const [pointsChanges, setPointsChanges] = useState([]);
+  const [loading, setLoading]       = useState(true);
+  const [userId, setUserId]         = useState(null);
+
+  useEffect(() => {
+    // 1) grab the session you stored at login
+    const session = JSON.parse(localStorage.getItem('userSession') || 'null');
+    if (!session?.user_id) {
+      setLoading(false);
+      return;
+    }
+    setUserId(session.user_id);
+
+    // 2) fetch their history
+    fetch(`/api/points-change?userId=${session.user_id}`)
+      .then((res) => res.json())
+      .then((data) => setPointsChanges(data))
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p className="text-gray-500">Loading your points history…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-100 min-h-screen p-8">
-      <h1 className="text-3xl text-gray-800 font-bold text-center mb-6">Points History</h1>
-      
+      <h1 className="text-3xl text-gray-800 font-bold text-center mb-6">
+        Points History{userId && ` for Driver #${userId}`}
+      </h1>
+
       <div className="max-w-5xl mx-auto bg-white shadow-md rounded-lg p-6">
         <table className="w-full border-collapse border border-gray-200">
           <thead>
             <tr className="bg-gray-300">
-              <th className="border border-gray-200 p-3 text-left text-gray-700">Date</th>
-              <th className="border border-gray-200 p-3 text-left text-gray-700">Behavior</th>
-              <th className="border border-gray-200 p-3 text-center text-gray-700">Change</th>
-              <th className="border border-gray-200 p-3 text-right text-gray-700">Total Points</th>
+              <th className="p-3 text-left text-gray-700">Date</th>
+              <th className="p-3 text-left text-gray-700">Time</th>
+              <th className="p-3 text-left text-gray-700">Reason</th>
+              <th className="p-3 text-center text-gray-700">Change</th>
+              <th className="p-3 text-right text-gray-700">After</th>
             </tr>
           </thead>
           <tbody>
-            {pointsChanges.map((entry, index) => (
-              <tr key={index} className="border border-gray-200">
-                <td className="border border-gray-200 p-3 text-gray-500">{entry.date}</td>
-                <td className="border border-gray-200 p-3 text-gray-500">{entry.behavior}</td>
-                <td className={`border border-gray-200 p-3 text-center font-bold ${entry.change === '+' ? 'text-green-600' : 'text-red-600'}`}>{entry.amount}</td>
-                <td className="border border-gray-200 p-3 text-right text-gray-500">{entry.total}</td>
+            {pointsChanges.length > 0 ? (
+              pointsChanges.map((e) => (
+                <tr key={e.id} className="border-t border-gray-200">
+                  <td className="p-3 text-gray-600">{e.date}</td>
+                  <td className="p-3 text-gray-600">{e.time}</td>
+                  <td className="p-3 text-gray-600">{e.reason}</td>
+                  <td
+                    className={`p-3 text-center font-bold ${
+                      e.change.startsWith('+')
+                        ? 'text-green-600'
+                        : 'text-red-600'
+                    }`}
+                  >
+                    {e.change}
+                  </td>
+                  <td className="p-3 text-right text-gray-600">{e.after}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5} className="p-4 text-center text-gray-500">
+                  {userId
+                    ? 'No point‐change records found for you.'
+                    : 'You’re not logged in yet.'}
+                </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
 
       <div className="text-center mt-6">
-        <Link href="/homepage" className="text-blue-500 hover:underline text-lg">Back to Dashboard</Link>
+        <Link href="/homepage" className="text-blue-500 hover:underline text-lg">
+          Back to Dashboard
+        </Link>
       </div>
     </div>
   );
 }
+
