@@ -12,12 +12,15 @@ export default function SponsorApplications() {
     s.charAt(0).toUpperCase() + s.slice(1);
 
   useEffect(() => {
-    const raw = localStorage.getItem("userSession") || "{}";
-    const sess = JSON.parse(raw);
+    const rawSession = localStorage.getItem("userSession") || "{}";
+    const sess = JSON.parse(rawSession);
     if (sess.role !== "sponsor_user" || !sess.sponsor_id) {
       return router.replace("/login");
     }
-    fetch(`/api/driver-applications?sponsor_id=${sess.sponsor_id}`)
+
+    fetch(`/api/driver-applications?sponsor_id=${sess.sponsor_id}`, {
+      headers: { "x-user-session": rawSession },
+    })
       .then((r) => r.json())
       .then((data) => {
         setApps(data);
@@ -31,12 +34,20 @@ export default function SponsorApplications() {
   }, [router]);
 
   const handleChange = async (id, newStatus) => {
-    const reason = prompt(`Enter your reason for "${capitalize(newStatus)}":`);
+    const rawSession = localStorage.getItem("userSession") || "{}";
+    const sess = JSON.parse(rawSession);
+    if (sess.role !== "sponsor_user") return;
+
+    let reason = "";
+    reason = prompt(`Enter reason for ${capitalize(newStatus)}:`);
     if (reason == null) return;
 
     const res = await fetch(`/api/driver-applications/${id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-user-session": rawSession,
+      },
       body: JSON.stringify({ status: newStatus, reason }),
     });
 
@@ -47,7 +58,7 @@ export default function SponsorApplications() {
         )
       );
     } else {
-      console.error("Failed to update sponsor app:", await res.text());
+      console.error("Failed to update status:", await res.text());
     }
   };
 
@@ -68,51 +79,49 @@ export default function SponsorApplications() {
           </tr>
         </thead>
         <tbody>
-          {apps.map((a) => (
-            <tr key={a.id} className="border-t hover:bg-gray-50">
-              <td className="px-4 py-2">{a.driver_name}</td>
-              <td className="px-4 py-2">{a.info.name}</td>
-              <td className="px-4 py-2 capitalize">{a.status}</td>
-              <td className="px-4 py-2">{a.reason || '—'}</td>
-              <td className="px-4 py-2 space-x-2">
-                {/* only show Accept/Reject when pending */}
-                {a.status === "pending" && (
-                  <>
-                    <button
-                      className="px-3 py-1 bg-green-600 text-white rounded"
-                      onClick={() => handleChange(a.id, "accepted")}
-                    >
-                      Accept
-                    </button>
+          {apps.map((a) => {
+            const stat = a.status.toLowerCase();
+            const isPending  = stat === 'pending' || stat === 'open';
+            const isAccepted = stat === 'accepted';
+            const isRejected = stat === 'rejected';
+            return (
+              <tr key={a.id} className="border-t hover:bg-gray-50">
+                <td className="px-4 py-2">{a.driver_name}</td>
+                <td className="px-4 py-2">{a.name}</td>
+                <td className="px-4 py-2 capitalize">{a.status}</td>
+                <td className="px-4 py-2">{a.reason || '—'}</td>
+                <td className="px-4 py-2 space-x-2">
+                  {isPending && (
+                    <>
+                      <button
+                        className="px-3 py-1 bg-green-600 text-white rounded"
+                        onClick={() => handleChange(a.id, 'accepted')}
+                      >Accept</button>
+                      <button
+                        className="px-3 py-1 bg-red-600 text-white rounded"
+                        onClick={() => handleChange(a.id, 'rejected')}
+                      >Reject</button>
+                    </>
+                  )}
+                  {isAccepted && (
                     <button
                       className="px-3 py-1 bg-red-600 text-white rounded"
-                      onClick={() => handleChange(a.id, "rejected")}
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
-                {/* when accepted or rejected, show toggle */}
-                {a.status !== "pending" && (
-                  <button
-                    className="px-3 py-1 bg-gray-300 text-gray-700 rounded"
-                    onClick={() =>
-                      handleChange(
-                        a.id,
-                        a.status === "accepted" ? "rejected" : "accepted"
-                      )
-                    }
-                  >
-                    {a.status === "accepted" ? "Reject" : "Accept"}
-                  </button>
-                )}
-              </td>
-            </tr>
-          ))}
+                      onClick={() => handleChange(a.id, 'rejected')}
+                    >Reject</button>
+                  )}
+                  {isRejected && (
+                    <button
+                      className="px-3 py-1 bg-green-600 text-white rounded"
+                      onClick={() => handleChange(a.id, 'accepted')}
+                    >Accept</button>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
 }
-
 

@@ -11,39 +11,56 @@ export default function DriverApply() {
   useEffect(() => {
     fetch('/api/sponsors')
       .then((r) => r.json())
-      .then(setSponsors);
+      .then(setSponsors)
+      .catch(console.error);
   }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    const sess = JSON.parse(localStorage.getItem('userSession') || '{}');
-    const user_id = sess.user_id;
-    if (!user_id) {
+    const rawSession =
+      typeof window !== 'undefined'
+        ? sessionStorage.getItem('userSession') || localStorage.getItem('userSession')
+        : null;
+    if (!rawSession) {
       alert('Please log in first');
       return router.push('/login');
     }
 
+    const { sponsorId, name } = form;
+    if (!sponsorId || !name.trim()) {
+      alert('Sponsor and name are required');
+      return;
+    }
+
+    const payload = {
+      sponsor_id: parseInt(sponsorId, 10),
+      name: name.trim(),
+    };
+
     const res = await fetch('/api/driver-applications', {
       method: 'POST',
-      headers: { 'Content-Type':'application/json' },
-      body: JSON.stringify({
-        user_id,
-        sponsorId: parseInt(form.sponsorId, 10),
-        info: { name: form.name }    // no license any more
-      }),
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-session': rawSession,
+      },
+      body: JSON.stringify(payload),
     });
 
-    if (res.ok) router.push('/driver/apply-success');
-    else alert('Error submitting');
+    if (res.status === 201) {
+      router.push('/driver/apply-success');
+    } else {
+      const err = await res.json().catch(() => ({}));
+      alert(err.error || 'Error submitting application');
+    }
   }
 
   return (
     <div className="p-6 max-w-md mx-auto">
       <h1 className="text-xl mb-4">Apply as Driver</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <label>
-          Choose Sponsor
+        <label className="block">
+          <span className="block mb-1">Choose Sponsor</span>
           <select
             required
             value={form.sponsorId}
@@ -59,8 +76,8 @@ export default function DriverApply() {
           </select>
         </label>
 
-        <label>
-          Full Name
+        <label className="block">
+          <span className="block mb-1">Full Name</span>
           <input
             required
             type="text"
@@ -70,7 +87,10 @@ export default function DriverApply() {
           />
         </label>
 
-        <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">
+        <button
+          type="submit"
+          className="px-4 py-2 bg-blue-600 text-white rounded"
+        >
           Submit Application
         </button>
       </form>
