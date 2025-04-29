@@ -46,7 +46,7 @@ export default function SignUp() {
 
       setTimeout(() => {
         if (formData.role === "admin") {
-          router.push("/dashboard/admin");
+          router.push("/adminDash");
         } else if (formData.role === "driver") {
           router.push("/homepage");
         } else if (formData.role === "sponsor") {
