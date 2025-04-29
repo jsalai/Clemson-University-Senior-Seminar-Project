@@ -27,7 +27,10 @@ export default function DriverDashboard() {
   ]);
   const [userId, setUserId] = useState(null);
   const [profilePicture, setProfilePicture] = useState(null);
+  const [displayName, setDisplayName] = useState("");
   const [colorTheme, setColorTheme] = useState("blue");
+  const [compactMode, setCompactMode] = useState(false); // Compact Mode state
+  const [fontSize, setFontSize] = useState("medium"); // Font size state
   const router = useRouter();
 
   useEffect(() => {
@@ -46,8 +49,22 @@ export default function DriverDashboard() {
       setProfilePicture(pic);
     }
 
+    const name = localStorage.getItem('displayName');
+    if (name) {
+      setDisplayName(name);  // Fetch display name from localStorage
+    }
+
     const savedColorTheme = localStorage.getItem("colorTheme") || "blue";
     setColorTheme(savedColorTheme);
+    const savedCompactMode = localStorage.getItem("compactMode") === "true";
+    setCompactMode(savedCompactMode);
+    const savedFontSize = localStorage.getItem("fontSize") || "medium"; // Load font size
+    setFontSize(savedFontSize);
+
+    // Apply settings (theme, compact layout, and font size)
+    applyTheme(savedColorTheme);
+    applyCompactLayout(savedCompactMode);
+    applyFontSize(savedFontSize);
   }, []);
 
   useEffect(() => {
@@ -71,6 +88,25 @@ export default function DriverDashboard() {
     router.push('/logout');
   };
 
+  const applyTheme = (newTheme) => {
+    if (newTheme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  };
+
+  const applyCompactLayout = (isCompact) => {
+    if (isCompact) {
+      document.documentElement.classList.add("compact-mode");
+    } else {
+      document.documentElement.classList.remove("compact-mode");
+    }
+  };
+
+  const applyFontSize = (size) => {
+    document.documentElement.style.setProperty('--font-size', size);  // Set the font size globally
+  };
 
   const getButtonColor = () => {
     switch (colorTheme) {
@@ -103,7 +139,7 @@ export default function DriverDashboard() {
   ];
 
   return (
-    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen transition">
+    <div className={`bg-gray-100 dark:bg-gray-900 min-h-screen transition ${compactMode ? 'compact-layout' : ''}`}>
       <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between fixed top-0 w-full z-50 items-center">
         <div className="flex space-x-6">
           <Link href="/homepage" className="hover:text-gray-300">
@@ -126,7 +162,7 @@ export default function DriverDashboard() {
           </Link>
         </div>
 
-        {/* Right side: profile picture + logout */}
+        {/* Right side: profile picture + display name + logout */}
         <div className="flex items-center space-x-4">
           {profilePicture && (
             <img
@@ -134,6 +170,9 @@ export default function DriverDashboard() {
               alt="Profile"
               className="w-10 h-10 rounded-full object-cover border-2 border-white"
             />
+          )}
+          {displayName && (
+            <span className="text-white font-medium">{displayName}</span>  // Display Name
           )}
           <button onClick={handleLogout} className="hover:text-gray-300" title="Logout">
             <FaSignOutAlt size={22} />
