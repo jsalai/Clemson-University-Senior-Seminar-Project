@@ -1,78 +1,100 @@
 // pages/admin/applications.js
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 
 export default function AdminApplications() {
   const router = useRouter();
 
-  const [sponsors, setSponsors] = useState([]);
-  const [selectedSponsor, setSelectedSponsor] = useState("");
-  const [apps, setApps] = useState([]);
+  // session + auth guard
+  const rawSession =
+    typeof window !== "undefined"
+      ? sessionStorage.getItem("userSession") ||
+        localStorage.getItem("userSession")
+      : null;
+  let session;
+  try {
+    session = rawSession ? JSON.parse(rawSession) : {};
+  } catch {
+    session = {};
+  }
+  useEffect(() => {
+    if (!session.user_id || session.role !== "admin") {
+      router.replace("/login");
+    }
+  }, [router, session]);
+
+  // sponsors list
+  const [sponsors, setSponsors]           = useState([]);
   const [loadingSponsors, setLoadingSponsors] = useState(true);
-  const [loadingApps, setLoadingApps] = useState(false);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const raw =
-      sessionStorage.getItem("userSession") ??
-      localStorage.getItem("userSession");
-    if (!raw) return router.replace("/login");
-    const sess = JSON.parse(raw);
-    if (sess.role !== "admin") return router.replace("/login");
-  }, [router]);
-
-  useEffect(() => {
-    fetch("/api/sponsors")
+    fetch("/api/sponsors", {
+      headers: { "x-user-session": rawSession },
+    })
       .then((res) => {
-        if (!res.ok) throw new Error(`Status ${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then((data) => {
-        setSponsors(data);
-        setLoadingSponsors(false);
-      })
+      .then((data) => setSponsors(data))
       .catch((err) => {
         console.error("Failed to load sponsors:", err);
         setSponsors([]);
-        setLoadingSponsors(false);
-      });
-  }, []);
+      })
+      .finally(() => setLoadingSponsors(false));
+  }, [rawSession]);
 
+  // currently‐selected sponsor filter
+  const [selectedSponsor, setSelectedSponsor] = useState("");
+
+  // applications list + loading/error
+  const [apps, setApps]               = useState([]);
+  const [loadingApps, setLoadingApps] = useState(false);
+  const [error, setError]             = useState(null);
+
+  // re‐fetch apps whenever selectedSponsor changes
   useEffect(() => {
-    setLoadingApps(true);
-    setError(null);
+    const fetchApps = async () => {
+      setLoadingApps(true);
+      setError(null);
 
-    const url = selectedSponsor
-      ? `/api/driver-applications?sponsor_id=${selectedSponsor}`
-      : `/api/driver-applications`;
+      // build URL with sponsor_id only if one is selected
+      const params = new URLSearchParams();
+      if (selectedSponsor) {
+        params.append("sponsor_id", selectedSponsor);
+      }
+      const url = `/api/driver-applications${params.toString() ? `?${params}` : ""}`;
 
-    fetch(url)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Status ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
+      try {
+        const res = await fetch(url, {
+          headers: { "x-user-session": rawSession },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
         setApps(Array.isArray(data) ? data : []);
-        setLoadingApps(false);
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error("Error loading applications:", err);
         setError("Could not load applications.");
+      } finally {
         setLoadingApps(false);
-      });
-  }, [selectedSponsor]);
+      }
+    };
 
-  const capitalize = (s) => s[0].toUpperCase() + s.slice(1);
+    fetchApps();
+  }, [selectedSponsor, rawSession]);
+
+  const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   const updateStatus = async (id, newStatus) => {
-    const reason = prompt(
-      `Please enter a reason for "${capitalize(newStatus)}":`
-    );
+    const reason = prompt(`Please enter a reason for "${capitalize(newStatus)}":`);
     if (reason === null) return;
 
     const res = await fetch(`/api/driver-applications/${id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type":   "application/json",
+        "x-user-session": rawSession,
+      },
       body: JSON.stringify({ status: newStatus, reason }),
     });
 
@@ -138,7 +160,8 @@ export default function AdminApplications() {
                 <tr key={a.id} className="border-t hover:bg-gray-50">
                   <td className="px-4 py-2">{a.driver_name}</td>
                   <td className="px-4 py-2">{a.sponsor_name || "—"}</td>
-                  <td className="px-4 py-2">{a.info.name}</td>
+                  {/* use top‐level `name` field returned by the API */}
+                  <td className="px-4 py-2">{a.name}</td>
                   <td className="px-4 py-2">{a.reason || "—"}</td>
                   <td className="px-4 py-2">
                     <select
