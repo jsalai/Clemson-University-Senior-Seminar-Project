@@ -1,4 +1,5 @@
 // pages/profile.js
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
@@ -12,74 +13,110 @@ import {
 } from "react-icons/fa";
 
 export default function Profile() {
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername]         = useState("");
+  const [email, setEmail]               = useState("");
+  const [password, setPassword]         = useState("");
   const [currentUsername, setCurrentUsername] = useState("");
-  const [currentEmail, setCurrentEmail] = useState("");
-  const [flashMessage, setFlashMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [currentEmail,    setCurrentEmail]    = useState("");
+  const [flashMessage,   setFlashMessage]     = useState("");
+  const [errorMessage,   setErrorMessage]     = useState("");
+  const [loading,        setLoading]          = useState(true);
 
   const router = useRouter();
 
+  // read session from storage once
   const rawSession =
     typeof window !== "undefined"
       ? sessionStorage.getItem("userSession") ||
         localStorage.getItem("userSession")
       : null;
-  const session = rawSession ? JSON.parse(rawSession) : null;
-  const userId = session?.user_id;
+
+  let session, userId, userRole;
+  try {
+    session   = rawSession && JSON.parse(rawSession);
+    userId    = session?.user_id;
+    userRole  = session?.role;
+  } catch {
+    session   = null;
+    userId    = null;
+    userRole  = null;
+  }
 
   useEffect(() => {
-    if (!userId) {
+    if (!rawSession || !userId || !userRole) {
       router.replace("/login");
       return;
     }
 
-    const savedTheme = localStorage.getItem("theme") || "light";
-    if (savedTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    // include both id and role in the query so the API won't 400
+    const url = `/api/user?id=${userId}&role=${encodeURIComponent(userRole)}`;
+    console.log("Fetching profile from:", url);
 
-    fetch(`/api/user?id=${userId}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load profile");
+    fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type":   "application/json",
+        "x-user-session": rawSession,
+      },
+    })
+      .then(async (res) => {
+        if (res.status === 401 || res.status === 403) {
+          router.replace("/login");
+          return null;
+        }
+        if (!res.ok) {
+          const text = await res.text();
+          console.error(`GET ${url} →`, res.status, text);
+          throw new Error(`Unexpected status ${res.status}`);
+        }
         return res.json();
       })
       .then((data) => {
-        setCurrentUsername(data.username);
-        setCurrentEmail(data.email);
+        if (data) {
+          setCurrentUsername(data.username);
+          setCurrentEmail(data.email);
+        }
       })
-      .catch(() => {
-        router.replace("/login");
+      .catch((err) => {
+        setErrorMessage(err.message);
+      })
+      .finally(() => {
+        setLoading(false);
       });
-  }, [router, userId]);
->>>>>>> 9886bf8 (Sponsor driver hierarchy and driver management)
+  }, [router, rawSession, userId, userRole]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("userSession");
-    sessionStorage.removeItem("userSession");
-    router.push("/logout");
-  };
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Loading…</p>
+      </div>
+    );
+  }
 
-<<<<<<< HEAD
-  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-=======
-  const isValidEmail = (addr) =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr);
->>>>>>> 9886bf8 (Sponsor driver hierarchy and driver management)
+  if (errorMessage && !currentUsername) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6">
+        <p className="text-red-600 mb-4">
+          Failed to load profile: {errorMessage}
+        </p>
+        <button
+          onClick={() => router.replace("/login")}
+          className="px-4 py-2 bg-gray-800 text-white rounded"
+        >
+          Go to Login
+        </button>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!userId) return;
 
     const updates = {};
-    if (username && username !== currentUsername)
-      updates.username = username;
-    if (email && email !== currentEmail) updates.email = email;
-    if (password) updates.password = password;
+    if (username && username !== currentUsername) updates.username = username;
+    if (email    && email    !== currentEmail)    updates.email    = email;
+    if (password)                             updates.password = password;
 
     if (Object.keys(updates).length === 0) {
       setFlashMessage("No changes detected.");
@@ -94,7 +131,7 @@ export default function Profile() {
       const res = await fetch("/api/update-profile", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type":   "application/json",
           "x-user-session": rawSession,
         },
         body: JSON.stringify(updates),
@@ -124,58 +161,42 @@ export default function Profile() {
     }
   };
 
+  const handleLogout = () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("userSession");
+      localStorage.removeItem("userSession");
+    }
+    router.replace("/login");
+  };
+
+  const getButtonColor = () => {
+    if (typeof window === "undefined") return "bg-blue-500 hover:bg-blue-600";
+    return localStorage.getItem("theme") === "dark"
+      ? "bg-blue-600 hover:bg-blue-700"
+      : "bg-blue-500 hover:bg-blue-600";
+  };
+
+  const isValidEmail = (email) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen p-6 pt-24 transition">
       <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between items-center fixed top-0 left-0 w-full shadow-lg z-50">
         <div className="flex space-x-6">
-<<<<<<< HEAD
-          <Link href="/homepage" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Home">
-            <FaHome size={22} />
-          </Link>
-          <Link href="/wishlist" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Wishlist">
-            <FaHeart size={22} />
-          </Link>
-          <Link href="/cart" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Cart">
-            <FaShoppingCart size={22} />
-          </Link>
-          <Link href="/settings" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Settings">
-            <FaCog size={22} />
-          </Link>
-          <Link href="/contact" className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Contact">
-            <FaQuestion size={22} />
-          </Link>
-        </div>
-        <button onClick={handleLogout} className={`text-gray-200 dark:text-white ${getHoverColor()} transition`} title="Logout">
-=======
           <Link href="/homepage" title="Home">
-            <FaHome
-              size={22}
-              className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition"
-            />
+            <FaHome size={22} className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" />
           </Link>
           <Link href="/wishlist" title="Wishlist">
-            <FaHeart
-              size={22}
-              className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition"
-            />
+            <FaHeart size={22} className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" />
           </Link>
           <Link href="/cart" title="Cart">
-            <FaShoppingCart
-              size={22}
-              className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition"
-            />
+            <FaShoppingCart size={22} className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" />
           </Link>
           <Link href="/settings" title="Settings">
-            <FaCog
-              size={22}
-              className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition"
-            />
+            <FaCog size={22} className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" />
           </Link>
           <Link href="/contact" title="Contact">
-            <FaQuestion
-              size={22}
-              className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition"
-            />
+            <FaQuestion size={22} className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition" />
           </Link>
         </div>
         <button
@@ -183,7 +204,6 @@ export default function Profile() {
           title="Logout"
           className="text-gray-200 dark:text-white hover:text-blue-400 dark:hover:text-blue-300 transition"
         >
->>>>>>> 9886bf8 (Sponsor driver hierarchy and driver management)
           <FaSignOutAlt size={22} />
         </button>
       </nav>
@@ -195,14 +215,10 @@ export default function Profile() {
           </h2>
 
           {flashMessage && (
-            <p className="mb-4 text-green-600 dark:text-green-400">
-              {flashMessage}
-            </p>
+            <p className="mb-4 text-green-600 dark:text-green-400">{flashMessage}</p>
           )}
           {errorMessage && (
-            <p className="mb-4 text-red-600 dark:text-red-400">
-              {errorMessage}
-            </p>
+            <p className="mb-4 text-red-600 dark:text-red-400">{errorMessage}</p>
           )}
 
           <form onSubmit={handleSubmit}>
