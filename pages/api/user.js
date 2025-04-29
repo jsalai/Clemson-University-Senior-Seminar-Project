@@ -1,35 +1,38 @@
-// pages/api/user.js
-
-import db from "../../lib/db";
+// pages/api/users.js
+import db from "../../lib/db"
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
-    res.setHeader("Allow", ["GET"]);
-    return res.status(405).end(`Method ${req.method} Not Allowed`);
+    res.setHeader("Allow", ["GET"])
+    return res.status(405).end(`Method ${req.method} Not Allowed`)
   }
 
-  const { id } = req.query;
-  if (!id) {
-    return res.status(400).json({ error: "Missing user ID" });
+  const { role, sponsor_id } = req.query
+
+  if (!role) {
+    return res.status(400).json({ error: "Missing role parameter" })
   }
 
   try {
-    const [rows] = await db.execute(
-      `SELECT user_id, username, email, role, sponsor_id
-       FROM User
-       WHERE user_id = ?`,
-      [id]
-    );
+    // Base query: filter by role
+    let sql = `
+      SELECT user_id, username, email, role, sponsor_id
+      FROM User
+      WHERE role = ?
+    `
+    const params = [role]
 
-    if (rows.length === 0) {
-      return res.status(404).json({ error: "User not found" });
+    // If sponsor_id was passed, AND it into the query
+    if (sponsor_id) {
+      sql += ` AND sponsor_id = ?`
+      params.push(sponsor_id)
     }
 
-    const user = rows[0];
-    res.status(200).json(user);
+    const [rows] = await db.execute(sql, params)
+    res.status(200).json(rows)
   } catch (err) {
-    console.error("DB error:", err);
-    res.status(500).json({ error: "Database error" });
+    console.error("DB error:", err)
+    res.status(500).json({ error: "Database error" })
   }
 }
 

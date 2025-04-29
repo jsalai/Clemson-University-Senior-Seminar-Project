@@ -1,47 +1,36 @@
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import dynamic from "next/dynamic";
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-} from "chart.js";
+// pages/sponsor-dashboard.js
+import { useState, useEffect } from "react"
+import Link from "next/link"
 import {
   FaHome,
   FaSignOutAlt,
   FaUsers,
+  FaUserEdit,
   FaFileAlt,
   FaClipboardList,
-  FaArchive
-} from "react-icons/fa";
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-);
-
-const Line = dynamic(
-  () => import("react-chartjs-2").then((mod) => mod.Line),
-  { ssr: false }
-);
+  FaArchive,
+  FaIdBadge,
+} from "react-icons/fa"
+import DriverSidebar from "../components/DriverSidebar"
 
 export default function SponsorDashboard() {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sponsorId, setSponsorId] = useState(null)
+
+  useEffect(() => {
+    const raw = localStorage.getItem("userSession")
+    if (raw) {
+      try {
+        const sess = JSON.parse(raw)
+        setSponsorId(sess.sponsor_id ?? null)
+      } catch {}
+    }
+  }, [])
+
   const handleLogout = () => {
-    localStorage.removeItem("userSession");
-    localStorage.removeItem("sponsorId");
-    sessionStorage.removeItem("userSession");
-    window.location.href = "/logout";
-  };
+    localStorage.removeItem("userSession")
+    window.location.href = "/logout"
+  }
 
   return (
     <div className="bg-gray-100 min-h-screen">
@@ -53,6 +42,13 @@ export default function SponsorDashboard() {
           <Link href="/reports" className="hover:text-gray-400">
             <FaFileAlt size={24} />
           </Link>
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="hover:text-gray-400"
+            title="My Drivers"
+          >
+            <FaUsers size={24} />
+          </button>
         </div>
         <button onClick={handleLogout} className="hover:text-gray-400">
           <FaSignOutAlt size={24} />
@@ -64,7 +60,7 @@ export default function SponsorDashboard() {
           Welcome to the Sponsor Dashboard!
         </h1>
 
-        <div className="grid grid-cols-4 gap-6 w-full max-w-6xl">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-6 w-full max-w-6xl">
           <Link
             href="/add-driver"
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
@@ -73,19 +69,33 @@ export default function SponsorDashboard() {
             <p className="font-semibold text-gray-700">Add New Driver</p>
           </Link>
 
+          {/* New tile for editing driver details */}
+          <Link
+            href="/sponsor/edit-driver"
+            className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
+          >
+            <FaUserEdit className="mx-auto mb-2 text-gray-700" size={32} />
+            <p className="font-semibold text-gray-700">Edit Driver</p>
+          </Link>
+
           <Link
             href="/sponsor/edit-driver-points"
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
           >
             <FaFileAlt className="mx-auto mb-2 text-gray-700" size={32} />
-            <p className="font-semibold text-gray-700">Edit A Driver’s Points</p>
+            <p className="font-semibold text-gray-700">
+              Edit Driver Points
+            </p>
           </Link>
 
           <Link
             href="/sponsor/applications"
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
           >
-            <FaClipboardList className="mx-auto mb-2 text-gray-700" size={32} />
+            <FaClipboardList
+              className="mx-auto mb-2 text-gray-700"
+              size={32}
+            />
             <p className="font-semibold text-gray-700">View Applications</p>
           </Link>
 
@@ -94,11 +104,27 @@ export default function SponsorDashboard() {
             className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
           >
             <FaArchive className="mx-auto mb-2 text-gray-700" size={32} />
-            <p className="font-semibold text-gray-700">Catalog Management</p>
+            <p className="font-semibold text-gray-700">
+              Catalog Management
+            </p>
+          </Link>
+
+          <Link
+            href="/profile"
+            className="p-6 bg-gray-200 border rounded shadow hover:bg-gray-300 text-center"
+          >
+            <FaIdBadge className="mx-auto mb-2 text-gray-700" size={32} />
+            <p className="font-semibold text-gray-700">My Profile</p>
           </Link>
         </div>
       </div>
+
+      <DriverSidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        sponsorId={sponsorId}
+      />
     </div>
-  );
+  )
 }
 
