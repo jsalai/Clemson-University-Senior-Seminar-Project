@@ -19,61 +19,7 @@ export default function Profile() {
   const [currentEmail, setCurrentEmail] = useState("");
   const [flashMessage, setFlashMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-<<<<<<< HEAD
-  const [colorTheme, setColorTheme] = useState('blue');
 
-  const router = useRouter();
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('theme') || 'light';
-      const savedColorTheme = localStorage.getItem('colorTheme') || 'blue';
-      
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      
-      setColorTheme(savedColorTheme);
-    }
-
-    async function fetchUserData() {
-      try {
-        const response = await fetch("/api/user");
-        if (response.ok) {
-          const data = await response.json();
-          setCurrentUsername(data.username);
-          setCurrentEmail(data.email);
-          setCurrentPassword(data.password);
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    }
-    fetchUserData();
-  }, []);
-
-  const getButtonColor = () => {
-    switch (colorTheme) {
-      case 'red': return 'bg-red-600 hover:bg-red-700';
-      case 'orange': return 'bg-orange-500 hover:bg-orange-600';
-      case 'purple': return 'bg-purple-600 hover:bg-purple-700';
-      case 'green': return 'bg-green-600 hover:bg-green-700';
-      default: return 'bg-blue-500 hover:bg-blue-600';
-    }
-  };
-
-  const getHoverColor = () => {
-    switch (colorTheme) {
-      case 'red': return 'hover:text-red-400';
-      case 'orange': return 'hover:text-orange-400';
-      case 'purple': return 'hover:text-purple-400';
-      case 'green': return 'hover:text-green-400';
-      default: return 'hover:text-blue-400';
-    }
-  };
-=======
   const router = useRouter();
 
   const rawSession =
