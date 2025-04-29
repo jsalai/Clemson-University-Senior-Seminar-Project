@@ -29,6 +29,21 @@ export default async function handler(req, res) {
     }
 
     const user = rows[0];
+    const role = user.role;
+    const ipAddress = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
+
+    await pool.execute(
+      `INSERT INTO audit_logs (user_id, action_type, action_status, action_description, ip_address, created_at)
+       VALUES (?, ?, ?, ?, ?, NOW())`,
+      [
+        null, //no user id
+        "login",
+        "success",
+        `user logged in with username: ${username} and role: ${role}`,
+        ipAddress
+      ]
+    );
+
 
     res.setHeader(
       "Set-Cookie",
@@ -41,6 +56,25 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ success: true, user });
   } catch (error) {
+    if (pool) {
+      try {
+        await pool.execute(
+          `INSERT INTO audit_logs (user_id, action_type, action_status, action_description, ip_address, created_at)
+           VALUES (?, ?, ?, ?, ?, NOW())`,
+          [
+            null,
+            "login",
+            "failure",
+            `user logged in with username: ${username} and role: ${role}`,
+            ipAddress
+
+          ]
+        );
+      } catch (logError) {
+        console.error("Failed to log audit event:", logError);
+      }
+    }
+
     console.error("Database error:", error);
     return res.status(500).json({ error: "Internal server error" });
   }

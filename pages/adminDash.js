@@ -33,7 +33,7 @@ export default function AdminDashboard() {
           <button onClick={handlePeopleClick} className="hover:text-gray-400">
             <FaUserFriends className="text-xl" />
           </button>
-          <Link href="/reports" className="hover:text-gray-400">
+          <Link href="/admin/reports" className="hover:text-gray-400">
             <FaChartBar className="text-xl" />
           </Link>
         </div>
