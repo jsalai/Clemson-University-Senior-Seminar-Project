@@ -1,21 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react'; 
 import { useRouter } from 'next/router';
-import LinkImport from 'next/link';
-import ImageImport from 'next/image';
-import {
-  FaHome,
-  FaHeart,
-  FaShoppingCart,
-  FaSignOutAlt,
-  FaSync,
-  FaCog,
-  FaQuestionCircle,
-  FaInfoCircle
-} from 'react-icons/fa';
-
-// Resolve default or namespace for Next.js interop
-const Link = LinkImport.default ?? LinkImport;
-const Image = ImageImport.default ?? ImageImport;
+import Link from 'next/link';
+import { FaHome, FaHeart, FaShoppingCart, FaSignOutAlt, FaSync, FaCog, FaQuestionCircle, FaInfoCircle } from 'react-icons/fa';
 
 export default function DriverDashboard() {
   const [pointsData, setPointsData] = useState([
@@ -27,7 +13,7 @@ export default function DriverDashboard() {
   ]);
   const [userId, setUserId] = useState(null);
   const [profilePicture, setProfilePicture] = useState(null);
-  const [displayName, setDisplayName] = useState("");
+  const [displayName, setDisplayName] = useState("");  // Keep this as it was originally
   const [colorTheme, setColorTheme] = useState("blue");
   const [compactMode, setCompactMode] = useState(false); // Compact Mode state
   const [fontSize, setFontSize] = useState("medium"); // Font size state
@@ -35,6 +21,14 @@ export default function DriverDashboard() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // Load theme from localStorage and apply it
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark'); // Ensure dark mode is applied
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
 
     const raw = localStorage.getItem('userSession');
     if (raw) {
@@ -62,7 +56,6 @@ export default function DriverDashboard() {
     setFontSize(savedFontSize);
 
     // Apply settings (theme, compact layout, and font size)
-    applyTheme(savedColorTheme);
     applyCompactLayout(savedCompactMode);
     applyFontSize(savedFontSize);
   }, []);
@@ -88,19 +81,11 @@ export default function DriverDashboard() {
     router.push('/logout');
   };
 
-  const applyTheme = (newTheme) => {
-    if (newTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  };
-
   const applyCompactLayout = (isCompact) => {
     if (isCompact) {
-      document.documentElement.classList.add("compact-mode");
+      document.documentElement.classList.add("compact-layout");
     } else {
-      document.documentElement.classList.remove("compact-mode");
+      document.documentElement.classList.remove("compact-layout");
     }
   };
 
@@ -110,21 +95,21 @@ export default function DriverDashboard() {
 
   const getButtonColor = () => {
     switch (colorTheme) {
-      case "red": return "bg-red-600 hover:bg-red-700";
-      case "orange": return "bg-orange-500 hover:bg-orange-600";
-      case "purple": return "bg-purple-600 hover:bg-purple-700";
-      case "green": return "bg-green-600 hover:bg-green-700";
-      default: return "bg-blue-600 hover:bg-blue-700";
+      case 'red': return 'bg-red-600 hover:bg-red-700';
+      case 'orange': return 'bg-orange-500 hover:bg-orange-600';
+      case 'purple': return 'bg-purple-600 hover:bg-purple-700';
+      case 'green': return 'bg-green-600 hover:bg-green-700';
+      default: return 'bg-blue-600 hover:bg-blue-700';
     }
   };
 
   const getTextColor = () => {
     switch (colorTheme) {
-      case "red": return "text-red-500 hover:text-red-600";
-      case "orange": return "text-orange-500 hover:text-orange-600";
-      case "purple": return "text-purple-500 hover:text-purple-600";
-      case "green": return "text-green-500 hover:text-green-600";
-      default: return "text-blue-500 hover:text-blue-600";
+      case 'red': return 'text-red-500 hover:text-red-600';
+      case 'orange': return 'text-orange-500 hover:text-orange-600';
+      case 'purple': return 'text-purple-500 hover:text-purple-600';
+      case 'green': return 'text-green-500 hover:text-green-600';
+      default: return 'text-blue-500 hover:text-blue-600';
     }
   };
 
@@ -139,7 +124,7 @@ export default function DriverDashboard() {
   ];
 
   return (
-    <div className={`bg-gray-100 dark:bg-gray-900 min-h-screen transition ${compactMode ? 'compact-layout' : ''}`}>
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen transition">
       <nav className="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-4 flex justify-between fixed top-0 w-full z-50 items-center">
         <div className="flex space-x-6">
           <Link href="/homepage" className="hover:text-gray-300">
@@ -171,8 +156,8 @@ export default function DriverDashboard() {
               className="w-10 h-10 rounded-full object-cover border-2 border-white"
             />
           )}
-          {displayName && (
-            <span className="text-white font-medium">{displayName}</span>  // Display Name
+         {displayName && (
+            <span className="text-white font-medium">{displayName}</span> 
           )}
           <button onClick={handleLogout} className="hover:text-gray-300" title="Logout">
             <FaSignOutAlt size={22} />
@@ -228,7 +213,7 @@ export default function DriverDashboard() {
                   href={href}
                   className="min-w-[160px] bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 p-6 rounded-xl border shadow-md flex flex-col items-center transition-all"
                 >
-                  <Image
+                  <img
                     src={item.image}
                     alt={item.name}
                     width={60}
